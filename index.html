@@ -237,7 +237,7 @@ const S=[
  {say:'拉著羊繞羊舍走，把吃得到的草地都畫出來。注意繩子碰到牆角的時候。',u:13,o:[235,226],bg:'<rect width="600" height="420" fill="#a9d468"/>',top:'<rect x="235" y="122" width="156" height="104" fill="#fff" stroke="#17261e" stroke-width="3"/>'+dims(235,122,156,104,'12 m','8 m',INK,1)+T(292,170,'羊舍'),
   ropes:[{n:'',an:'sheep',peg:[0,0],arcs:[{c:[0,0],r:12,a:0,b:270},{c:[0,-8],r:4,a:270,b:360}]}],
   ask:[areaQ('繩子繞過牆角後，還剩下幾公尺？',4,'公尺','12－8＝4'),areaQ(`大的 ${F(3,4)} 圓扇形，面積大約是多少？`,339.12,m2,`12×12×3.14×${F(3,4)}＝339.12`,{452.16:'452.16 是整個圓的面積。'}),areaQ(`小的 ${F(1,4)} 圓扇形，面積大約是多少？`,12.56,m2,`4×4×3.14×${F(1,4)}＝12.56`,{50.24:'50.24 是整個圓的面積。'}),areaQ('羊最多可以吃到草的面積大約是多少？',351.68,m2,'339.12＋12.56＝351.68',{339.12:'還有繞過牆角的那一塊草地。'})]}]}]},
-{id:'free',tab:'自由探索',pg:'自己設計・動物宿舍',q:'自己設計一間動物宿舍，把動物拴在牆邊任何一點。拉一拉，牠可以活動的範圍是由哪些扇形組成的？',modes:[{n:'',steps:[{say:'先設定，再拉著動物繞宿舍走。黃色圓圈是拴繩子的地方，也可以拖動。草地一格是 1 公尺。',free:1,ask:[]}]}]}
+{id:'free',tab:'自由探索',pg:'自己設計・動物宿舍',q:'自己設計一間動物宿舍，把動物拴在牆邊任何一點。拉一拉，牠可以活動的範圍是由哪些扇形組成的？',modes:[{n:'',steps:[{say:'先設定，再拉著動物繞宿舍走。黃色圓圈是拴繩子的地方，也可以拖動。',free:1,ask:[]}]}]}
 ];
 // 牛舍場景：依繩長產生扇形
 const barnStep=(st,len)=>{
@@ -456,10 +456,12 @@ function initRope(){
  const angs=()=>{$('angs').innerHTML=state.map(w=>{const{a,d,v}=now(w),c=X(a.c),R=a.r*u;if(!v)return'';
    const k=Math.min(24,R*.6),m=rad(a.a+d*v/2),L=R>66?Math.max(46,v<50?62:0):R+28,arc=v>=360?`<circle cx="${c[0]}" cy="${c[1]}" r="${k}" fill="none" stroke="#b3261e" stroke-width="3"/>`:`<path d="M${c[0]+k*Math.cos(rad(a.a))},${c[1]+k*Math.sin(rad(a.a))}A${k} ${k} 0 ${v>180?1:0} ${d>0?1:0} ${c[0]+k*Math.cos(rad(a.a+d*v))},${c[1]+k*Math.sin(rad(a.a+d*v))}" fill="none" stroke="#b3261e" stroke-width="3"/>`;
    return arc+`<g paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">${T(c[0]+L*Math.cos(m),Math.max(24,c[1]+L*Math.sin(m)+7),v+'°','middle','#b3261e')}</g>`}).join('')};
- const paint=()=>{let h='';state.forEach(w=>{let base=0;w.r.arcs.forEach((a,ai)=>{const n=Math.round(Math.abs(a.b-a.a)/3),d=Math.sign(a.b-a.a),col=w.r.arcs.length>1&&a.c.join()!==w.r.peg.join()?'#ff9d5c':'#fff0a0';
+ // 扇形顏色 [走過的, 目前的]：沒碰到牆角是黃色，繞過 1 個牆角是橘色，繞過 2 個是紫色
+ const hue=(w,a)=>a.c.join()===w.r.peg.join()?['#fff0a0','#ffd23f']:(a.via||[]).length?['#d3b5f5','#b98af0']:['#ff9d5c','#f58238'];
+ const paint=()=>{let h='';state.forEach(w=>{let base=0;w.r.arcs.forEach((a,ai)=>{const n=Math.round(Math.abs(a.b-a.a)/3),d=Math.sign(a.b-a.a),col=hue(w,a)[0];
    for(let i=0;i<n;){if(!w.hit[base+i]){i++;continue}let j=i;while(j<n&&w.hit[base+j])j++;h+=`<path d="${wedge(a,a.a+d*i*3,a.a+d*j*3)}" fill="${col}"/>`;i=j}
    if(w.full)h+=`<path d="${wedge(a,a.a,a.b)}" fill="none" stroke="${INK}" stroke-width="2.5" ${dash}/>`;base+=n});
-   const z=now(w);if(z.v)h+=`<path d="${wedge(z.a,z.a.a,z.a.a+z.d*z.v)}" fill="${z.a.c.join()!==w.r.peg.join()?'#f58238':'#ffd23f'}"/>`;
+   const z=now(w);if(z.v)h+=`<path d="${wedge(z.a,z.a.a,z.a.a+z.d*z.v)}" fill="${hue(w,z.a)[1]}"/>`;
    });$('paint').innerHTML=h;angs()};
  // 小扇形：動物沿著繩子方向往外站，露出整個扇形；從大扇形轉進來時，在前 20° 慢慢移出去
  const stand=(w,q,E)=>{const A=w.r.arcs,R=q.a.r*u;if(R>=SMALL)return E;const big=z=>z&&z.r*u>=SMALL,v=Math.abs(q.g-q.a.a),V=Math.abs(q.a.b-q.a.a),f=Math.min(1,big(A[q.i-1])?v/20:1,big(A[q.i+1])?(V-v)/20:1),[pw,ph]=PIC[w.r.an],c=Math.cos(rad(q.g)),n=Math.sin(rad(q.g)),d=f*(Math.min(pw/2/Math.max(.01,Math.abs(c)),ph/2/Math.max(.01,Math.abs(n)))+4);return[E[0]+c*d,E[1]+n*d]};
