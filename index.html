@@ -50,6 +50,7 @@ svg.stage{display:block;width:100%;max-height:46vh;-webkit-touch-callout:none;bo
 .ask input:focus,.ask.on input{border-color:#d1440c;background:light-dark(#fffbe0,#33301a)}.ask form{gap:6px}.ask .main{padding-inline:14px}
 .ask.ok{color:var(--ok);font-weight:700;padding:6px 0;font-size:16px;display:block}
 .peek{display:inline-block;background:#ffd9c7;color:#8a2608;border:2px solid #d1440c;border-radius:8px;padding:0 8px;margin-left:8px;font-size:14px;font-weight:700}
+.peek.miss{background:#fff0a8;color:#5c4300;border-color:#b88a00}
 .ask.seen{color:light-dark(#8a2608,#ffb59a)}
 #sure{border:3px solid #d1440c;border-radius:12px;padding:10px 14px;background:light-dark(#fff4ec,#3a231a)}
 #sure p{margin:0 0 8px;font-weight:700}
@@ -255,7 +256,9 @@ const cv=$('ink'),cx=cv.getContext('2d'),COARSE=matchMedia('(any-pointer:coarse)
 let inks={},key='',pen='#17261e',scale=1,cur=null,penSeen=false,saveT=0;
 try{inks=JSON.parse(sessionStorage.getItem('circle-area-ink')||'{}')}catch(e){}
 let peeks={};try{peeks=JSON.parse(sessionStorage.getItem('circle-area-peek')||'{}')}catch(e){}
-const tag=i=>peeks[key+'-'+i]?'<span class="peek">已看過答案</span>':'';
+// 答錯次數：和看過答案一樣，按「重來」也不會歸零
+let miss={};try{miss=JSON.parse(sessionStorage.getItem('circle-area-miss')||'{}')}catch(e){}
+const tag=i=>{const k=key+'-'+i;return`<span class="tags">${miss[k]?`<span class="peek miss">答錯 ${miss[k]} 次</span>`:''}${peeks[k]?'<span class="peek">已看過答案</span>':''}</span>`};
 const page=()=>inks[key]||(inks[key]=[]);
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{sessionStorage.setItem('circle-area-ink',JSON.stringify(inks))}catch(e){}},400)};
 const seg=(k,i)=>{const p=k.p,j=Math.max(0,i-3);cx.globalCompositeOperation=k.c==='erase'?'destination-out':'source-over';cx.strokeStyle=k.c==='erase'?'#000':k.c;cx.lineWidth=k.c==='erase'?44:p[i+2]/10;cx.beginPath();cx.moveTo(p[j],p[j+1]);cx.lineTo(p[i]+(i===j?.1:0),p[i+1]);cx.stroke()};
@@ -431,7 +434,7 @@ function initRope(){
 // ---------- 作答面板 ----------
 // 每一步的所有問題一開始就全部顯示，可以依任何順序作答；答案存在這個分頁裡
 let book={};try{book=JSON.parse(sessionStorage.getItem('circle-area-ans')||'{}')}catch(e){}
-const keep=()=>{try{sessionStorage.setItem('circle-area-ans',JSON.stringify(book));sessionStorage.setItem('circle-area-peek',JSON.stringify(peeks))}catch(e){}};
+const keep=()=>{try{sessionStorage.setItem('circle-area-ans',JSON.stringify(book));sessionStorage.setItem('circle-area-peek',JSON.stringify(peeks));sessionStorage.setItem('circle-area-miss',JSON.stringify(miss))}catch(e){}};
 const rec=i=>{const b=book[key]||(book[key]={});return b[i]||(b[i]={v:'',ok:0,n:0})};
 const mark=a=>{if(a.on)svg.insertAdjacentHTML('beforeend',`<g class="after">${a.on}</g>`)};
 const askHtml=i=>{const a=st.ask[i],m=rec(i);
@@ -446,8 +449,8 @@ function panel(){
  if(st.explore)h+=`<label for="range">繩子長 <b id="lv">${num(len)}</b> 公尺</label><input id="range" type="range" min="3" max="14" step="1" value="${len}"><div id="ex">${exHtml()}</div>`;
  $('panel').innerHTML=h+ask.map((a,i)=>askHtml(i)).join('')+'<div id="end"></div>';ending();
 }
-// 這一題共有幾個小題看過答案，寫在答句旁邊給老師看
-const peekN=()=>{const n=Object.keys(peeks).filter(k=>k.startsWith(sc.id+'-')).length;return n?`<span class="peek">這一題有 ${n} 個小題看過答案</span>`:''};
+// 這一題共答錯幾次、幾個小題看過答案，寫在答句旁邊給老師看
+const peekN=()=>{const mine=o=>Object.keys(o).filter(k=>k.startsWith(sc.id+'-')),n=mine(peeks).length,m=mine(miss).reduce((t,k)=>t+miss[k],0);return(m?`<span class="peek miss">這一題共答錯 ${m} 次</span>`:'')+(n?`<span class="peek">這一題有 ${n} 個小題看過答案</span>`:'')};
 // 全部答對後，出現答句和下一步
 function ending(){
  const e=$('end'),steps=sc.modes[mi].steps,ask=st.ask||[];if(!e)return;
@@ -468,7 +471,7 @@ keypad.innerHTML=[...'123456789.0'].map(n=>`<button type="button" data-n="${n}">
 const pick=i=>{act=i;document.querySelectorAll('.ask.on').forEach(x=>x.classList.remove('on'));const b=box4(i);b.classList.add('on');if(COARSE&&keypad.parentNode!==b){b.querySelector('form').after(keypad);keypad.scrollIntoView({block:'nearest'})}};
 const right=i=>{mark(st.ask[i]);rec(i).ok=1;keep();if(act===i){keypad.remove();act=-1}box4(i).outerHTML=askHtml(i);ending();
  const n=nextOf(),t=n<0?$('end').querySelector('button'):box4(n);t&&t.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'})};
-const wrong=(i,t)=>{const a=st.ask[i],m=rec(i);m.n++;keep();
+const wrong=(i,t)=>{const a=st.ask[i],m=rec(i);m.n++;miss[key+'-'+i]=(miss[key+'-'+i]||0)+1;keep();box4(i).querySelector('.tags').outerHTML=tag(i);
  say4(i,t||(a.ch?'再看看圖，想一想。':'還不對，再看看圖想一想。'));
  if(m.n>2&&!box4(i).querySelector('[data-peek]'))box4(i).insertAdjacentHTML('beforeend','<button class="tool" data-peek>看答案（會留下標記）</button>')};
 // 對答案前多問一步：先確認填的數字和算式
