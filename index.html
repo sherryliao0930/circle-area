@@ -50,6 +50,7 @@ svg.stage{display:block;width:100%;max-height:46vh;-webkit-touch-callout:none;bo
 .ask input:focus,.ask.on input{border-color:#d1440c;background:light-dark(#fffbe0,#33301a)}.ask form{gap:6px}.ask .main{padding-inline:14px}
 .ask.ok{color:var(--ok);font-weight:700;padding:6px 0;font-size:16px;display:block}
 .peek{display:inline-block;background:#ffd9c7;color:#8a2608;border:2px solid #d1440c;border-radius:8px;padding:0 8px;margin-left:8px;font-size:14px;font-weight:700}
+.ask.seen{color:light-dark(#8a2608,#ffb59a)}
 #sure{border:3px solid #d1440c;border-radius:12px;padding:10px 14px;background:light-dark(#fff4ec,#3a231a)}
 #sure p{margin:0 0 8px;font-weight:700}
 form.wait .main,form.wait~#keys{display:none}#end{padding-top:8px}
@@ -214,12 +215,12 @@ const S=[
    {...areaQ('鋪色部分的面積大約是多少？',21.5,m2,'10×10－78.5＝21.5'),on:under('約 21.5 平方公尺',400,'#b02a18')}]}]}]},
 {id:'q8',tab:'第 8 題',pg:'108 頁・3 隻羊',q:'3 隻羊都用繩子綁在有圍欄的長方形草地中，綁完羊後的繩子都長 2 公尺。哪一隻羊可以活動的範圍面積最大？面積大約各是多少平方公尺？',modes:[{n:'',steps:[
  {say:'拉著每一隻羊，把繩子拉直繞一繞，畫出牠可以活動的範圍。',u:40,o:[14,52],bg:'<rect x="6" y="44" width="588" height="332" fill="#8a7a94"/><rect x="14" y="52" width="572" height="316" fill="#a9d468"/>',
-  ropes:[{n:'A',an:'sheep',peg:[4.4,3.4],arcs:[{c:[4.4,3.4],r:2,a:-135,b:225}],closed:1,lab:'整個圓',frac:1},{n:'B',an:'sheep',peg:[9.6,0],arcs:[{c:[9.6,0],r:2,a:180,b:0}],s:45,frac:2},{n:'C',an:'sheep',peg:[0,7.9],arcs:[{c:[0,7.9],r:2,a:-90,b:0}],s:45,frac:4}],
+  ropes:[{n:'A',an:'sheep',peg:[4.4,3.4],arcs:[{c:[4.4,3.4],r:2,a:-135,b:225}],closed:1,lab:'整個圓',frac:1},{n:'B',an:'sheep',peg:[9.6,0],arcs:[{c:[9.6,0],r:2,a:180,b:0}],frac:2},{n:'C',an:'sheep',peg:[0,7.9],arcs:[{c:[0,7.9],r:2,a:-90,b:0}],frac:4}],
   ask:[{t:'哪一隻羊可以活動的範圍面積最大？',ch:['A 羊','B 羊','C 羊'],a:0,f:`A 羊最大。A 是整個圓，B 被牆擋住剩 ${F(1,2)} 圓，C 在角落只剩 ${F(1,4)} 圓。`},
    areaQ('A 羊的活動範圍面積大約是多少？',12.56,m2,'2×2×3.14＝12.56'),areaQ('B 羊的活動範圍面積大約是多少？',6.28,m2,`2×2×3.14×${F(1,2)}＝6.28`,{12.56:'B 羊有一半被圍欄擋住了。'}),areaQ('C 羊的活動範圍面積大約是多少？',3.14,m2,`2×2×3.14×${F(1,4)}＝3.14`,{12.56:'C 羊被兩面圍欄擋住了。'})]}]}]},
 {id:'dog',tab:'類似題',pg:'108 頁・2 隻狗',q:'平行四邊形的狗舍裡，2 隻狗都用繩子綁在圍欄的角落，綁完狗後的繩子都長 6 公尺。牠們可以活動的範圍面積大約各是多少平方公尺？',modes:[{n:'',steps:[
  {say:'拉著每一隻狗，從一邊圍欄繞到另一邊圍欄。',u:30,o:[25,350],bg:'<path d="M25,350L175,90L565,90L415,350Z" fill="#a8dcc9" stroke="#17261e" stroke-width="5"/>'+T(200,118,'120°','start')+T(530,118,'60°','end'),
-  ropes:[{n:'A',an:'dog',peg:[0,0],arcs:[{c:[0,0],r:6,a:0,b:-60}],s:30,lab:'60°'},{n:'B',an:'dog',peg:[13,0],arcs:[{c:[13,0],r:6,a:-180,b:-60}],s:45,lab:'120°'}],
+  ropes:[{n:'A',an:'dog',peg:[0,0],arcs:[{c:[0,0],r:6,a:-60,b:0}]},{n:'B',an:'dog',peg:[13,0],arcs:[{c:[13,0],r:6,a:-180,b:-60}]}],
   ask:[{t:'A 狗的活動範圍是幾分之幾圓？',ch:[F(60,360),F(90,360),F(120,360)],a:0,f:`圓心角 60°，是 ${F(60,360)} 圓。`},areaQ('A 狗的活動範圍面積大約是多少？',18.84,m2,`6×6×3.14×${F(60,360)}＝18.84`,{113.04:'113.04 是整個圓的面積。'}),areaQ('B 狗的活動範圍面積大約是多少？',37.68,m2,`6×6×3.14×${F(120,360)}＝37.68`,{113.04:'113.04 是整個圓的面積。',18.84:'這是 A 狗的。B 狗的圓心角是 120°。'})]}]}]},
 {id:'q9',tab:'第 9 題',pg:'109 頁・牛吃草',q:'牛舍長 10 公尺、寬 8 公尺，牛舍的角落拴著一頭牛。綁完牛後的繩子長 8 公尺或 10 公尺時，牛最多可以吃到草的面積大約各是多少平方公尺？',modes:[
  {n:'① 繩子 8 公尺',steps:[{say:'拉著牛繞牛舍走，把吃得到的草地都畫出來。',barn:8,ask:[
@@ -229,7 +230,7 @@ const S=[
  {n:'探索：改變繩長',steps:[{say:'移動滑桿改變繩子的長度。什麼時候會多出一個扇形？再多一個呢？',barn:10,explore:1,ask:[]}]}]},
 {id:'pen',tab:'類似題',pg:'109 頁・羊舍',q:'羊舍長 12 公尺、寬 8 公尺。將一隻羊拴在羊舍的角落，綁完羊後的繩子長 12 公尺，這隻羊最多可以吃到草的面積大約是多少平方公尺？',modes:[{n:'',steps:[
  {say:'拉著羊繞羊舍走，把吃得到的草地都畫出來。注意繩子碰到牆角的時候。',u:16,o:[235,208],bg:'<rect width="600" height="420" fill="#a9d468"/>',top:'<rect x="235" y="80" width="192" height="128" fill="#fff" stroke="#17261e" stroke-width="3"/>'+T(331,152,'羊舍')+T(331,196,'12 m')+T(420,152,'8 m','end'),
-  ropes:[{n:'',an:'sheep',peg:[0,0],arcs:[{c:[0,0],r:12,a:0,b:270},{c:[0,-8],r:4,a:270,b:360}],s:200}],
+  ropes:[{n:'',an:'sheep',peg:[0,0],arcs:[{c:[0,0],r:12,a:0,b:270},{c:[0,-8],r:4,a:270,b:360}]}],
   ask:[areaQ('繩子繞過牆角後，還剩下幾公尺？',4,'公尺','12－8＝4'),areaQ(`大的 ${F(3,4)} 圓扇形，面積大約是多少？`,339.12,m2,`12×12×3.14×${F(3,4)}＝339.12`,{452.16:'452.16 是整個圓的面積。'}),areaQ(`小的 ${F(1,4)} 圓扇形，面積大約是多少？`,12.56,m2,`4×4×3.14×${F(1,4)}＝12.56`,{50.24:'50.24 是整個圓的面積。'}),areaQ('羊最多可以吃到草的面積大約是多少？',351.68,m2,'339.12＋12.56＝351.68',{339.12:'還有繞過牆角的那一塊草地。'})]}]}]}
 ];
 // 牛舍場景：依繩長產生扇形
@@ -240,7 +241,7 @@ const barnStep=(st,len)=>{
  if(len>8)arcs.push({c:[0,8],r:len-8,a:-270,b:-360});
  return{...st,u,o,bg:'<rect width="600" height="420" fill="#a9d468"/>',
   top:`<rect x="${o[0]}" y="${o[1]}" width="${w}" height="${h}" fill="#a8623a" stroke="#17261e" stroke-width="3"/><rect x="${o[0]}" y="${o[1]+h*.45}" width="${w}" height="${h*.12}" fill="#7d4426"/>`+T(o[0]+w/2,o[1]+h*.34,'牛舍','middle','#fff')+T(o[0]+w/2,o[1]+h-12,'10 m','middle','#fff')+T(o[0]+w-8,o[1]+h*.34,'8 m','end','#fff'),
-  ropes:[{n:'',an:'cow',peg:[0,0],arcs,s:(len>10?90:0)+60}]};
+  ropes:[{n:'',an:'cow',peg:[0,0],arcs,s:st.explore?(len>10?90:0)+60:0}]};
 };
 // ---------- 動物 ----------
 const ANI={
@@ -254,7 +255,7 @@ const cv=$('ink'),cx=cv.getContext('2d'),COARSE=matchMedia('(any-pointer:coarse)
 let inks={},key='',pen='#17261e',scale=1,cur=null,penSeen=false,saveT=0;
 try{inks=JSON.parse(sessionStorage.getItem('circle-area-ink')||'{}')}catch(e){}
 let peeks={};try{peeks=JSON.parse(sessionStorage.getItem('circle-area-peek')||'{}')}catch(e){}
-const tag=i=>peeks[key+'-'+i]?'<span class="peek">看過答案</span>':'';
+const tag=i=>peeks[key+'-'+i]?'<span class="peek">已看過答案</span>':'';
 const page=()=>inks[key]||(inks[key]=[]);
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{sessionStorage.setItem('circle-area-ink',JSON.stringify(inks))}catch(e){}},400)};
 const seg=(k,i)=>{const p=k.p,j=Math.max(0,i-3);cx.globalCompositeOperation=k.c==='erase'?'destination-out':'source-over';cx.strokeStyle=k.c==='erase'?'#000':k.c;cx.lineWidth=k.c==='erase'?44:p[i+2]/10;cx.beginPath();cx.moveTo(p[j],p[j+1]);cx.lineTo(p[i]+(i===j?.1:0),p[i+1]);cx.stroke()};
@@ -379,34 +380,41 @@ function initPut(){
 const rad=a=>a*Math.PI/180;
 function initRope(){
  const {u,o}=st,X=p=>[o[0]+p[0]*u,o[1]+p[1]*u];
- svg.setAttribute('viewBox','0 0 600 420');svg.style.background=st.bg.startsWith('<rect width')?'#a9d468':'';svg.innerHTML=st.bg+'<g id="paint"></g>'+(st.top||'')+'<g id="marks"></g>'+st.ropes.map((r,i)=>`<g data-r="${i}"></g>`).join('');
+ svg.setAttribute('viewBox','0 0 600 420');svg.style.background=st.bg.startsWith('<rect width')?'#a9d468':'';svg.innerHTML=st.bg+'<g id="paint"></g>'+(st.top||'')+'<g id="marks"></g>'+st.ropes.map((r,i)=>`<g data-r="${i}"></g>`).join('')+'<g id="angs" pointer-events="none"></g>';
  state=st.ropes.map((r,i)=>{
   const total=r.arcs.reduce((t,a)=>t+Math.abs(a.b-a.a),0);
-  return{r,i,total,s:r.s||0,hit:new Uint8Array(Math.round(total/3)),g:svg.querySelector(`[data-r="${i}"]`)};
+  return{r,i,total,s:r.s||0,turn:0,hit:new Uint8Array(Math.round(total/3)),g:svg.querySelector(`[data-r="${i}"]`)};
  });
  const at=(w,s)=>{let i=0;const A=w.r.arcs;while(i<A.length-1&&s>Math.abs(A[i].b-A[i].a)){s-=Math.abs(A[i].b-A[i].a);i++}const a=A[i],g=a.a+Math.sign(a.b-a.a)*s;return{i,a,g,p:[a.c[0]+a.r*Math.cos(rad(g)),a.c[1]+a.r*Math.sin(rad(g))]}};
  const wedge=(a,g1,g2)=>{const c=X(a.c),r=a.r*u,p=g=>`${c[0]+r*Math.cos(rad(g))},${c[1]+r*Math.sin(rad(g))}`;return Math.abs(g2-g1)>=360?`M${c[0]-r},${c[1]}a${r},${r} 0 1 1 ${2*r},0a${r},${r} 0 1 1 ${-2*r},0Z`:`M${c}L${p(g1)}A${r} ${r} 0 ${Math.abs(g2-g1)>180?1:0} ${g2>g1?1:0} ${p(g2)}Z`};
+ // 目前的圓心角：從扇形的起始邊到繩子，隨拖動增加或減少，畫完以後也一樣
+ const now=w=>{const q=at(w,w.s),a=q.a,d=Math.sign(a.b-a.a);if(!w.r.closed)return{a,d,v:Math.round(Math.abs(q.g-a.a))};
+  const t=Math.round(Math.abs(w.turn));return{a,d:Math.sign(w.turn)||1,v:t&&t%360===0?360:t%360}};
+ const angs=()=>{$('angs').innerHTML=state.map(w=>{const{a,d,v}=now(w),c=X(a.c),R=a.r*u;if(!v)return'';
+   const k=Math.min(24,R*.6),m=rad(a.a+d*v/2),L=R>66?Math.max(46,v<50?62:0):R+24,arc=v>=360?`<circle cx="${c[0]}" cy="${c[1]}" r="${k}" fill="none" stroke="#b3261e" stroke-width="3"/>`:`<path d="M${c[0]+k*Math.cos(rad(a.a))},${c[1]+k*Math.sin(rad(a.a))}A${k} ${k} 0 ${v>180?1:0} ${d>0?1:0} ${c[0]+k*Math.cos(rad(a.a+d*v))},${c[1]+k*Math.sin(rad(a.a+d*v))}" fill="none" stroke="#b3261e" stroke-width="3"/>`;
+   return arc+`<g paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">${T(c[0]+L*Math.cos(m),Math.max(24,c[1]+L*Math.sin(m)+7),v+'°','middle','#b3261e')}</g>`}).join('')};
  const paint=()=>{let h='';state.forEach(w=>{let base=0;w.r.arcs.forEach((a,ai)=>{const n=Math.round(Math.abs(a.b-a.a)/3),d=Math.sign(a.b-a.a),col=w.r.arcs.length>1&&a.c.join()!==w.r.peg.join()?'#ff9d5c':'#fff0a0';
    for(let i=0;i<n;){if(!w.hit[base+i]){i++;continue}let j=i;while(j<n&&w.hit[base+j])j++;h+=`<path d="${wedge(a,a.a+d*i*3,a.a+d*j*3)}" fill="${col}"/>`;i=j}
-   if(w.full)h+=`<path d="${wedge(a,a.a,a.b)}" fill="none" stroke="${INK}" stroke-width="2.5" ${dash}/>`;base+=n})});$('paint').innerHTML=h};
+   if(w.full)h+=`<path d="${wedge(a,a.a,a.b)}" fill="none" stroke="${INK}" stroke-width="2.5" ${dash}/>`;base+=n});
+   const z=now(w);if(z.v)h+=`<path d="${wedge(z.a,z.a.a,z.a.a+z.d*z.v)}" fill="${z.a.c.join()!==w.r.peg.join()?'#f58238':'#ffd23f'}"/>`;
+   });$('paint').innerHTML=h;angs()};
  const draw=w=>{const q=at(w,w.s),P=X(w.r.peg),C=X(q.a.c),E=X(q.p),bent=q.a.c.join()!==w.r.peg.join(),flip=E[0]<C[0]-1?-1:1;
-  const hang=X([(q.a.c[0]+q.p[0])/2,(q.a.c[1]+q.p[1])/2]),big=Math.abs(E[0]-C[0])>Math.abs(E[1]-C[1]);
+  const hang=X([(q.a.c[0]+q.p[0])/2,(q.a.c[1]+q.p[1])/2]),sd=w.r.closed?(w.turn<0?-1:1):Math.sign(q.a.b-q.a.a),nx=-Math.sin(rad(q.g))*sd,ny=Math.cos(rad(q.g))*sd;
   if(!w.pet){w.g.innerHTML=`<g></g><g class="drag" tabindex="0" role="slider" aria-label="${w.r.n||'動物'}，用左右鍵移動" aria-valuemin="0" aria-valuemax="${w.total}"><circle r="40" fill="transparent" stroke="none"/><g data-f>${ANI[w.r.an]}</g>${w.r.n?`<g data-b><circle r="11" fill="#ffd23f" stroke="${INK}"/><text y="6" text-anchor="middle" style="font-size:16px">${w.r.n}</text></g>`:''}</g>`;w.pet=w.g.lastChild}
   w.pet.setAttribute('transform',`translate(${E})`);w.pet.setAttribute('aria-valuenow',Math.round(w.s));w.pet.querySelector('[data-f]').setAttribute('transform',`scale(${flip} 1)`);w.pet.querySelector('[data-b]')?.setAttribute('transform',`translate(${5*flip} 0)`);
   w.g.firstChild.innerHTML=`<polyline points="${P} ${C} ${E}" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><polyline points="${P} ${C} ${E}" fill="none" stroke="#0b6fb8" stroke-width="4" stroke-linejoin="round"/><circle cx="${P[0]}" cy="${P[1]}" r="6"/>${bent?`<circle cx="${C[0]}" cy="${C[1]}" r="6" fill="#c8321f"/>`:''}
-  <g paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">${T(hang[0]+(big?0:12),hang[1]+(big?-12:7),num(q.a.r)+' m',big?'middle':'start','#0b4f86')}</g>`};
+  <g paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">${T(hang[0]+nx*26,hang[1]+ny*18+7,num(q.a.r)+' m','middle','#0b4f86')}</g>`};
  const cover=w=>w.hit.reduce((a,b)=>a+b,0)/w.hit.length;
  const tell=(w,bump)=>{const q=at(w,w.s),bent=q.a.c.join()!==w.r.peg.join();
-  read(st.explore?exploreText():w.full&&state.length>1&&!done?`${w.r.n} 的範圍畫好了，換下一隻！`:done?doneText():bump?'被牆擋住了，換個方向走走看。':bent?`繩子被牆角卡住，剩下 ${num(q.a.r)} 公尺在轉！`:`${w.r.n?w.r.n+'：':''}已經畫出 ${Math.round(cover(w)*w.total)}°`)};
- const doneText=()=>state.length>1?'全部畫好了！換你算算看。':state[0].r.arcs.length>1?'範圍是一個大扇形，加上一個小扇形。':`範圍是一個 270° 的扇形。`;
+  read(st.explore?exploreText():`${w.r.n?w.r.n+'：':''}圓心角 ${now(w).v}°${done?'，全部畫好了':w.full?'，範圍畫好了，換下一隻':bump?'，被牆擋住了':bent?`，繩子剩下 ${num(q.a.r)} 公尺在轉`:''}`)};
  const exploreText=()=>{const ar=st.ropes[0].arcs,v=ar.map(a=>a.r*a.r*3.14*Math.abs(a.b-a.a)/360);return`繩長 ${num(len)} 公尺：${ar.length} 個扇形，約 ${num(v.reduce((a,b)=>a+b,0))} 平方公尺`};
- const marks=()=>{$('marks').innerHTML=state.filter(w=>w.full).map(w=>w.r.arcs.map(a=>{const mid=rad((a.a+a.b)/2),big=a.c.join()===w.r.peg.join(),k=w.r.closed?0:w.r.lab?1.3:w.r.frac?1.6:.55,p=X([a.c[0]+a.r*k*Math.cos(mid),a.c[1]+a.r*k*Math.sin(mid)]);
-   if(st.explore&&!big)return'';if(w.r.closed)return T(p[0],p[1]+52,'整個圓');if(w.r.lab)return T(p[0],p[1]+7,w.r.lab);if(w.r.frac)return sFr(p[0]+(w.r.frac===4?52:-2),p[1]+(w.r.frac===4?22:0),1,w.r.frac);
+ const marks=()=>{$('marks').innerHTML=state.filter(w=>w.full).map(w=>w.r.arcs.map(a=>{const mid=rad((a.a+a.b)/2),big=a.c.join()===w.r.peg.join(),k=w.r.closed?0:w.r.lab?1.3:w.r.frac?1.6:.72,p=X([a.c[0]+a.r*k*Math.cos(mid),a.c[1]+a.r*k*Math.sin(mid)]);
+   if(st.explore&&!big)return'';if(w.r.closed)return T(p[0],p[1]+a.r*u+24,'整個圓');if(w.r.lab)return T(p[0],p[1]+7,w.r.lab);if(sc.id==='dog')return'';if(w.r.frac)return sFr(p[0]+(w.r.frac===4?52:-2),p[1]+(w.r.frac===4?22:0),1,w.r.frac);
    if(big)return sFr(p[0],p[1],3,4);const e=X([a.c[0]+a.r,a.c[1]+(a.c[1]<0?-a.r*.5:a.r*.5)]);return sFr(e[0]+34,e[1]+(a.c[1]<0?-8:10),1,4)}).join('')).join('')};
  const check=w=>{if(!w.full&&cover(w)>.965){w.hit.fill(1);w.full=true;marks();if(state.every(v=>v.full)&&!st.explore)finish()}};
  const go=(w,s,bump)=>{const from=w.s,n=w.hit.length;let d=s-from;if(w.r.closed)s=((s%w.total)+w.total)%w.total;else s=Math.max(0,Math.min(w.total,s));
   const lo=Math.min(from,from+d),hi=Math.max(from,from+d);for(let k=Math.floor(lo/3);k<=Math.floor(hi/3);k++){const i=w.r.closed?((k%n)+n)%n:k;if(i>=0&&i<n)w.hit[i]=1}
-  w.s=s;check(w);paint();draw(w);tell(w,bump)};
+  w.s=s;w.turn+=d;check(w);paint();draw(w);tell(w,bump)};
  // 從目前位置沿著繩子的軌跡，一小步一小步追向手指
  const chase=(w,q)=>{const M=[(q.x-o[0])/u,(q.y-o[1])/u],dist=s=>{const z=w.r.closed?((s%w.total)+w.total)%w.total:s,p=at(w,z).p;return Math.hypot(p[0]-M[0],p[1]-M[1])};
   let s=w.s,moved=true;for(let i=0;i<130&&moved;i++){moved=false;const b=dist(s);for(const d of[-3,3,-1,1]){const t=s+d;if(!w.r.closed&&(t<0||t>w.total))continue;if(dist(t)<b-1e-9){s=t;moved=true;break}}}
@@ -417,7 +425,7 @@ function initRope(){
   w.g.onpointerup=w.g.onpointercancel=()=>{w.on=false};
   w.g.onkeydown=e=>{const d={ArrowRight:6,ArrowUp:6,ArrowLeft:-6,ArrowDown:-6}[e.key];if(!d)return;e.preventDefault();play++;go(w,w.s+d);w.g.querySelector('.drag').focus()};
  });
- st.demo=async()=>{const id=++play;for(const w of state){if(w.full&&!st.explore)continue;w.s=0;const extra=w.r.closed?w.total:w.total;let last=0;if(!await run(Math.max(1500,w.total*13),k=>{const t=k*extra;go(w,w.s+(t-last));last=t}))return;if(id!==play)return;const e=w.s,h=(w.r.s||0)-e;if(!w.r.closed&&!await run(700,k=>{w.s=e+h*k;draw(w)}))return}};
+ st.demo=async()=>{const id=++play,again=state.every(v=>v.full);for(const w of state){if(w.full&&!again)continue;w.s=0;w.turn=0;let last=0;if(!await run(Math.max(1500,w.total*13),k=>{const t=k*w.total;go(w,w.s+(t-last));last=t}))return;if(id!==play)return}};
  if(st.explore){const w=state[0];w.hit.fill(1);w.full=true;marks();paint();read(exploreText())}else read(state.length>1?`拖動動物（共 ${state.length} 隻）`:'拖動動物，把繩子拉直繞一繞');
 }
 // ---------- 作答面板 ----------
@@ -427,7 +435,7 @@ const keep=()=>{try{sessionStorage.setItem('circle-area-ans',JSON.stringify(book
 const rec=i=>{const b=book[key]||(book[key]={});return b[i]||(b[i]={v:'',ok:0,n:0})};
 const mark=a=>{if(a.on)svg.insertAdjacentHTML('beforeend',`<g class="after">${a.on}</g>`)};
 const askHtml=i=>{const a=st.ask[i],m=rec(i);
- if(m.ok)return`<div class="ask ok" data-i="${i}"><p>${a.t}${tag(i)}</p>${a.f}${a.u?' '+a.u:''}</div>`;
+ if(m.ok)return`<div class="ask ok${peeks[key+'-'+i]?' seen':''}" data-i="${i}"><p>${a.t}${tag(i)}</p>答案：${a.ch?a.ch[a.a]:a.a+' '+a.u}</div>`;
  return`<div class="ask" data-i="${i}"><p>${a.t}${tag(i)}</p>${a.ch?`<div class="row">${a.ch.map((c,k)=>`<button class="tool" data-c="${k}">${c}</button>`).join('')}</div>`:`<form class="row"><input id="ans${i}" value="${m.v.replace(/[&"<]/g,'')}" inputmode="${COARSE?'none':'decimal'}" autocomplete="off" aria-label="填答案"><span>${a.u}</span><button class="main">對答案</button></form>`}<p class="msg" role="status"></p>${m.n>2?'<button class="tool" data-peek>看答案（會留下標記）</button>':''}</div>`};
 const box4=i=>$('panel').querySelector(`.ask[data-i="${i}"]`);
 const nextOf=()=>{const ask=st.ask||[];return ask.findIndex((a,i)=>!rec(i).ok)};
@@ -438,6 +446,8 @@ function panel(){
  if(st.explore)h+=`<label for="range">繩子長 <b id="lv">${num(len)}</b> 公尺</label><input id="range" type="range" min="3" max="14" step="1" value="${len}"><div id="ex">${exHtml()}</div>`;
  $('panel').innerHTML=h+ask.map((a,i)=>askHtml(i)).join('')+'<div id="end"></div>';ending();
 }
+// 這一題共有幾個小題看過答案，寫在答句旁邊給老師看
+const peekN=()=>{const n=Object.keys(peeks).filter(k=>k.startsWith(sc.id+'-')).length;return n?`<span class="peek">這一題有 ${n} 個小題看過答案</span>`:''};
 // 全部答對後，出現答句和下一步
 function ending(){
  const e=$('end'),steps=sc.modes[mi].steps,ask=st.ask||[];if(!e)return;
@@ -445,7 +455,7 @@ function ending(){
  const last=ask[ask.length-1];
  if(si<steps.length-1){e.innerHTML='<button class="main" id="next">下一步</button>';return}
  const S1=S[S.indexOf(sc)+1];
- e.innerHTML=`<div class="fin">答：${sc.id==='brain'?'三個圖一樣大，都約 21.5':'約 '+(sc.id==='q8'?'A 羊 12.56、B 羊 6.28、C 羊 3.14':sc.id==='dog'?'A 狗 18.84、B 狗 37.68':last.a)} ${last.u}</div>`+(mi<sc.modes.length-1?`<button class="main" id="nextm">${sc.modes[mi+1].n}</button>`:S1?'<button class="main" id="nextq">下一題</button>':'');
+ e.innerHTML=`<div class="fin">答：${sc.id==='brain'?'三個圖一樣大，都約 21.5':'約 '+(sc.id==='q8'?'A 羊 12.56、B 羊 6.28、C 羊 3.14':sc.id==='dog'?'A 狗 18.84、B 狗 37.68':last.a)} ${last.u}${peekN()}</div>`+(mi<sc.modes.length-1?`<button class="main" id="nextm">${sc.modes[mi+1].n}</button>`:S1?'<button class="main" id="nextq">下一題</button>':'');
  if(!seen[sc.id]){seen[sc.id]=1;try{localStorage.setItem('circle-area',JSON.stringify(seen))}catch(x){}nav()}
 }
 const exHtml=()=>barnStep(sc.modes[mi].steps[si],len).ropes[0].arcs.map(a=>`<div class="ask"><p>${a.big?'以綁繩子的牆角為圓心':'繞過'+(a.c[0]?'右':'左')+'邊牆角，剩下 '+num(len)+'－'+(a.c[0]?10:8)+'＝'+num(a.r)+' 公尺'}</p><b>${num(a.r)}×${num(a.r)}×3.14×${a.big?F(3,4):F(1,4)}＝${num(a.r*a.r*3.14*(a.big?.75:.25))}</b></div>`).join('');
@@ -459,7 +469,7 @@ const pick=i=>{act=i;document.querySelectorAll('.ask.on').forEach(x=>x.classList
 const right=i=>{mark(st.ask[i]);rec(i).ok=1;keep();if(act===i){keypad.remove();act=-1}box4(i).outerHTML=askHtml(i);ending();
  const n=nextOf(),t=n<0?$('end').querySelector('button'):box4(n);t&&t.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'})};
 const wrong=(i,t)=>{const a=st.ask[i],m=rec(i);m.n++;keep();
- say4(i,t||(a.ch?'再看看圖，想一想。':m.n>1?`試試這個算式：${a.f.replace(/＝[^＝]*$/,'＝？')}`:'還不對，再看看圖想一想。'));
+ say4(i,t||(a.ch?'再看看圖，想一想。':'還不對，再看看圖想一想。'));
  if(m.n>2&&!box4(i).querySelector('[data-peek]'))box4(i).insertAdjacentHTML('beforeend','<button class="tool" data-peek>看答案（會留下標記）</button>')};
 // 對答案前多問一步：先確認填的數字和算式
 $('panel').addEventListener('focusin',e=>{if(e.target.id.startsWith('ans'))pick(+e.target.closest('.ask').dataset.i)});
