@@ -60,7 +60,9 @@ form.wait .main,form.wait~#keys{display:none}#end{padding-top:8px}
 .lock{color:var(--soft);margin:0}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.8em;margin:0 3px}
 .fr i{font-style:normal;padding:0 4px}.fr i+i{border-top:2px solid}
-#range{width:100%;height:44px;accent-color:var(--top)}
+#panel .tool[aria-pressed=true]{background:var(--top);border-color:var(--top);color:#fff}
+.sets{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:4px 18px;border-top:2px solid var(--line);padding:6px 0}.set{font-weight:700;font-size:17px;line-height:1.5}.set.all{grid-column:1/-1}.set .row{gap:6px;flex-wrap:nowrap}.set .tool{padding:4px 11px;white-space:nowrap}@media(max-width:1100px){.sets{gap:4px 10px}.set .tool{padding:4px 7px;font-size:15px}}
+#range,.set input{display:block;width:100%;height:44px;accent-color:var(--top)}
 /* 計算紙 */
 #pad{position:sticky;top:12px;align-self:start;display:flex;flex-direction:column;height:clamp(440px,calc(100dvh - 236px),820px);border:2px solid var(--line);border-radius:14px;overflow:hidden;background:#fff;color:#17261e}
 #pens{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:6px 8px;background:#eef2ec;border-bottom:2px solid #cbd8cf}
@@ -232,7 +234,8 @@ const S=[
 {id:'pen',tab:'類似題',pg:'109 頁・羊舍',q:'羊舍長 12 公尺、寬 8 公尺。將一隻羊拴在羊舍的角落，綁完羊後的繩子長 12 公尺，這隻羊最多可以吃到草的面積大約是多少平方公尺？',modes:[{n:'',steps:[
  {say:'拉著羊繞羊舍走，把吃得到的草地都畫出來。注意繩子碰到牆角的時候。',u:16,o:[235,208],bg:'<rect width="600" height="420" fill="#a9d468"/>',top:'<rect x="235" y="80" width="192" height="128" fill="#fff" stroke="#17261e" stroke-width="3"/>'+T(331,152,'羊舍')+T(331,196,'12 m')+T(420,152,'8 m','end'),
   ropes:[{n:'',an:'sheep',peg:[0,0],arcs:[{c:[0,0],r:12,a:0,b:270},{c:[0,-8],r:4,a:270,b:360}]}],
-  ask:[areaQ('繩子繞過牆角後，還剩下幾公尺？',4,'公尺','12－8＝4'),areaQ(`大的 ${F(3,4)} 圓扇形，面積大約是多少？`,339.12,m2,`12×12×3.14×${F(3,4)}＝339.12`,{452.16:'452.16 是整個圓的面積。'}),areaQ(`小的 ${F(1,4)} 圓扇形，面積大約是多少？`,12.56,m2,`4×4×3.14×${F(1,4)}＝12.56`,{50.24:'50.24 是整個圓的面積。'}),areaQ('羊最多可以吃到草的面積大約是多少？',351.68,m2,'339.12＋12.56＝351.68',{339.12:'還有繞過牆角的那一塊草地。'})]}]}]}
+  ask:[areaQ('繩子繞過牆角後，還剩下幾公尺？',4,'公尺','12－8＝4'),areaQ(`大的 ${F(3,4)} 圓扇形，面積大約是多少？`,339.12,m2,`12×12×3.14×${F(3,4)}＝339.12`,{452.16:'452.16 是整個圓的面積。'}),areaQ(`小的 ${F(1,4)} 圓扇形，面積大約是多少？`,12.56,m2,`4×4×3.14×${F(1,4)}＝12.56`,{50.24:'50.24 是整個圓的面積。'}),areaQ('羊最多可以吃到草的面積大約是多少？',351.68,m2,'339.12＋12.56＝351.68',{339.12:'還有繞過牆角的那一塊草地。'})]}]}]},
+{id:'free',tab:'自由探索',pg:'自己設計・動物宿舍',q:'自己設計一間動物宿舍，把動物拴在牆邊任何一點。拉一拉，牠可以活動的範圍是由哪些扇形組成的？',modes:[{n:'',steps:[{say:'先設定，再拉著動物繞宿舍走。黃色圓圈是拴繩子的地方，也可以拖動。草地一格是 1 公尺。',free:1,ask:[]}]}]}
 ];
 // 牛舍場景：依繩長產生扇形
 const barnStep=(st,len)=>{
@@ -244,6 +247,45 @@ const barnStep=(st,len)=>{
   top:`<rect x="${o[0]}" y="${o[1]}" width="${w}" height="${h}" fill="#a8623a" stroke="#17261e" stroke-width="3"/><rect x="${o[0]}" y="${o[1]+h*.45}" width="${w}" height="${h*.12}" fill="#7d4426"/>`+T(o[0]+w/2,o[1]+h*.34,'牛舍','middle','#fff')+T(o[0]+w/2,o[1]+h-12,'10 m','middle','#fff')+T(o[0]+w-8,o[1]+h*.34,'8 m','end','#fff'),
   ropes:[{n:'',an:'cow',peg:[0,0],arcs,s:st.explore?(len>10?90:0)+60:0}]};
 };
+// ---------- 自由探索：由宿舍形狀、拴的位置和繩長，算出每一個扇形 ----------
+const SH={sq:'正方形',re:'長方形',tr:'正三角形'},PET={cow:'牛',sheep:'羊',dog:'狗'},NM='ABCD';
+let fr={sh:'sq',a:6,b:4,L:8,an:'cow',p:0};
+const house=()=>{const{sh,a}=fr,b=sh==='sq'?a:fr.b,h=a*Math.sqrt(3)/2;return sh==='tr'?{v:[[a/2,0],[a,h],[0,h]],e:[a,a,a],d:[60,180,300],x:120,P:3*a}:{v:[[0,0],[a,0],[a,b],[0,b]],e:[a,b,a,b],d:[0,90,180,270],x:90,P:2*(a+b)}};
+const spot=(H,p)=>{let k=0;while(p>=H.e[k])p-=H.e[k++];const g=H.d[k]*Math.PI/180;return{k,t:p,at:[H.v[k][0]+p*Math.cos(g),H.v[k][1]+p*Math.sin(g)]}};
+// 繩子最長是周長的一半：再長的話，從左右兩邊繞過來的範圍會重疊
+const fitFr=()=>{const P=house().P;fr.p=Math.min(fr.p,P-1);fr.L=Math.min(fr.L,Math.floor(P/2))};
+const freeStep=raw=>{
+ const H=house(),n=H.v.length,{k,t,at}=spot(H,fr.p),L=fr.L,main=t?180:180+H.x,fw=[],bw=[];
+ let r=L-(H.e[k]-t),i=(k+1)%n,g=H.d[k],via=[];
+ while(r>0){fw.unshift({c:H.v[i],r,a:g+H.x,b:g,via:[...via]});via.push(H.v[i]);g+=H.x;r-=H.e[i];i=(i+1)%n}
+ i=t?k:(k+n-1)%n;r=L-(t||H.e[i]);g=H.d[k]-main;via=[];
+ while(r>0){bw.push({c:H.v[i],r,a:g,b:g-H.x,via:[...via]});via.push(H.v[i]);g-=H.x;i=(i+n-1)%n;r-=H.e[i]}
+ const arcs=[...fw,{c:at,r:L,a:H.d[k],b:H.d[k]-main},...bw];
+ const xy=[...H.v];for(const z of arcs)for(let q=z.b;q<=z.a;q+=5)xy.push([z.c[0]+z.r*Math.cos(q*Math.PI/180),z.c[1]+z.r*Math.sin(q*Math.PI/180)]);
+ const X=xy.map(q=>q[0]),Y=xy.map(q=>q[1]),x0=Math.min(...X),x1=Math.max(...X),y0=Math.min(...Y),y1=Math.max(...Y);
+ const u=Math.min(40,520/(x1-x0),340/(y1-y0)),o=[300-(x0+x1)/2*u,210-(y0+y1)/2*u],S=q=>[o[0]+q[0]*u,o[1]+q[1]*u];
+ let grid='';for(let x=o[0]%u-Math.ceil(300/u)*u;x<900;x+=u)grid+=`M${x},-200V620`;for(let y=o[1]%u-Math.ceil(200/u)*u;y<620;y+=u)grid+=`M-300,${y}H900`;
+ const m=H.v.reduce((q,v)=>[q[0]+v[0]/n,q[1]+v[1]/n],[0,0]),C=S(m),px=Math.min(...H.e)*u;
+ const top=`<path d="M${H.v.map(S).join('L')}Z" fill="#a8623a" stroke="#17261e" stroke-width="3" stroke-linejoin="round"/>`+H.v.map((v,j)=>{const q=S(v),dx=C[0]-q[0],dy=C[1]-q[1],d=Math.hypot(dx,dy),z=fr.sh==='tr'?24:19;return`<text x="${q[0]+dx/d*z}" y="${q[1]+dy/d*z+5}" text-anchor="middle" style="fill:#fff;font-size:15px">${NM[j]}</text>`}).join('')
+  +(px>74?T(C[0],C[1]+(fr.sh==='tr'?16:7),fr.sh==='re'?`${fr.a}×${fr.b} m`:`${fr.a} m`,'middle','#fff'):'');
+ return{...raw,u,o,S,H,bg:`<rect width="600" height="420" fill="#a9d468"/><path d="${grid}" stroke="#ffffff70" fill="none"/>`,top,
+  ropes:[{n:'',an:fr.an,peg:at,arcs,s:fw.length*H.x+.01}]};
+};
+const where=()=>{const H=house(),{k,t}=spot(H,fr.p);return t?`${NM[k]}${NM[(k+1)%H.v.length]} 邊上，離 ${NM[k]} 點 ${t} 公尺`:`頂點 ${NM[k]}`};
+const frRow=(k,t,min,max)=>`<label class="set${k==='p'&&fr.sh!=='re'?' all':''}"><span>${t} <b data-v="${k}"></b></span><input type="range" data-fr="${k}" min="${min}" max="${max}" step="1" value="${fr[k]}" aria-label="${t}"></label>`;
+const frPick=(k,t,o)=>`<div class="set"><span>${t}</span><div class="row">${Object.entries(o).map(([v,n])=>`<button class="tool" data-pick="${k}" data-to="${v}" aria-pressed="${fr[k]===v}">${n}</button>`).join('')}</div></div>`;
+const frForm=()=>`<div class="sets">${frPick('sh','宿舍',SH)}${frPick('an','動物',PET)}${frRow('a',fr.sh==='re'?'長':'邊長',2,12)}${fr.sh==='re'?frRow('b','寬',2,12):''}${frRow('L','繩子長',1,Math.floor(house().P/2))}${frRow('p','拴在',0,house().P-1)}</div>`;
+const frText=()=>{const P=house().P,mx={p:P-1,L:Math.floor(P/2)};for(const e of $('panel').querySelectorAll('[data-fr]')){const k=e.dataset.fr;if(mx[k])e.max=mx[k];e.value=fr[k]}
+ for(const e of $('panel').querySelectorAll('[data-v]')){const k=e.dataset.v;e.textContent=k==='p'?where():fr[k]+' 公尺'+(k==='L'?`（最長 ${mx.L}）`:'')}};
+const frSet=()=>{fitFr();play++;done=false;st=freeStep(sc.modes[mi].steps[si]);initRope();frText();ending()};
+const FR={90:[1,4],120:[1,3],180:[1,2],270:[3,4],300:[5,6]};
+const frSum=()=>{let sum=0;const A=st.ropes[0].arcs,main=st.ropes[0].peg,h=[...A].sort((a,b)=>(b.c===main)-(a.c===main)||b.r-a.r).map((a,i)=>{const g=Math.round(a.a-a.b),v=+(a.r*a.r*3.14*g/360).toFixed(2);sum+=v;return`<div class="ask"><p>${a.c===main?'以拴繩子的點為圓心':`繞過牆角 ${NM[st.H.v.indexOf(a.c)]}，繩子剩下 ${num(a.r)} 公尺`}，圓心角 ${g}°</p><b>${num(a.r)}×${num(a.r)}×3.14×${F(...FR[g])} 約 ${num(v)}</b></div>`}).join('');
+ return h+`<div class="fin">${PET[fr.an]}的活動範圍是 ${A.length} 個扇形，合起來約 ${num(sum)} 平方公尺</div>`};
+// 直接拖動拴繩子的點，每 1 公尺一格，放開後重新畫
+const pegDrag=()=>{const g=$('peg'),H=st.H;let on=false,p=fr.p;const put=()=>g.setAttribute('transform',`translate(${st.S(spot(H,p).at)})`);put();
+ g.onpointerdown=e=>{e.preventDefault();play++;on=true;g.setPointerCapture(e.pointerId);svg.querySelector('[data-r]').style.opacity=.25};
+ g.onpointermove=e=>{if(!on)return;const q=pt(e);let best=1e9;for(let i=0;i<H.P;i++){const z=st.S(spot(H,i).at),d=Math.hypot(z[0]-q.x,z[1]-q.y);if(d<best){best=d;p=i}}put();const old=fr.p;fr.p=p;frText();fr.p=old};
+ g.onpointerup=g.onpointercancel=()=>{if(!on)return;on=false;fr.p=p;frSet()}};
 // ---------- 動物 ----------
 const ANI={
 sheep:`<ellipse cx="4" cy="24" rx="24" ry="5" fill="#0003"/><path d="M-9,10V24M-2,12V25M11,12V25M18,10V24" stroke="#4a3b32" stroke-width="5"/><path d="M-14,2a9,9 0 0 1 8,-13a10,10 0 0 1 16,-2a10,10 0 0 1 14,7a9,9 0 0 1 -1,16a10,10 0 0 1 -14,4a10,10 0 0 1 -15,-1a8,8 0 0 1 -8,-11Z" fill="#fffdf6" stroke="#17261e" stroke-width="2"/><path d="M-26,-7q9,-9 16,0q1,14 -8,15q-9,-3 -8,-15Z" fill="#5a4a40"/><circle cx="-19" cy="-2" r="2" fill="#fff"/><path d="M-10,-7l8,-1l-6,6Z" fill="#5a4a40"/>`,
@@ -261,26 +303,35 @@ let miss={};try{miss=JSON.parse(sessionStorage.getItem('circle-area-miss')||'{}'
 const tag=i=>{const k=key+'-'+i;return`<span class="tags">${miss[k]?`<span class="peek miss">答錯 ${miss[k]} 次</span>`:''}${peeks[k]?'<span class="peek">已看過答案</span>':''}</span>`};
 const page=()=>inks[key]||(inks[key]=[]);
 const save=()=>{clearTimeout(saveT);saveT=setTimeout(()=>{try{sessionStorage.setItem('circle-area-ink',JSON.stringify(inks))}catch(e){}},400)};
-const seg=(k,i)=>{const p=k.p,j=Math.max(0,i-3);cx.globalCompositeOperation=k.c==='erase'?'destination-out':'source-over';cx.strokeStyle=k.c==='erase'?'#000':k.c;cx.lineWidth=k.c==='erase'?44:p[i+2]/10;cx.beginPath();cx.moveTo(p[j],p[j+1]);cx.lineTo(p[i]+(i===j?.1:0),p[i+1]);cx.stroke()};
+// 一筆畫成一條連續的平滑曲線、固定粗細，邊緣才不會有毛邊
+const ink=k=>{const p=k.p,n=p.length;if(!n)return;cx.globalCompositeOperation=k.c==='erase'?'destination-out':'source-over';cx.strokeStyle=k.c==='erase'?'#000':k.c;cx.lineWidth=k.c==='erase'?44:3.2;cx.beginPath();cx.moveTo(p[0],p[1]);
+ if(n<=3)cx.lineTo(p[0]+.1,p[1]);else{for(let i=3;i<n-3;i+=3)cx.quadraticCurveTo(p[i],p[i+1],(p[i]+p[i+3])/2,(p[i+1]+p[i+4])/2);cx.lineTo(p[n-3],p[n-2])}cx.stroke()};
+// 寫字時：先留一份底圖，每一格畫面重畫目前這一筆
+const base=document.createElement('canvas');let raf=0;
+const snap=()=>{base.width=cv.width;base.height=cv.height;base.getContext('2d').drawImage(cv,0,0)};
+const stroke=()=>{raf=0;if(!cur)return;cx.save();cx.setTransform(1,0,0,1,0,0);cx.globalCompositeOperation='copy';cx.drawImage(base,0,0);cx.restore();ink(cur)};
 const live=()=>{const a=page();return a.slice(a.map(k=>!!k.wipe).lastIndexOf(true)+1)};
 const tools=()=>{const n=live().length;$('tip').hidden=n>0||!!cur;$('undo').disabled=!page().length;$('wipe').disabled=!n;document.querySelectorAll('[data-pen]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.pen===pen))};
-const redraw=()=>{const w=cv.clientWidth,h=cv.clientHeight,dpr=devicePixelRatio||1;if(!w)return;
+const redraw=()=>{const w=cv.clientWidth,h=cv.clientHeight,dpr=Math.max(2,devicePixelRatio||1);if(!w)return;
  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
  // 紙變小時（例如平板轉向）把字一起縮小，不會被切掉
  let mx=w,my=h;for(const k of live())if(k.c!=='erase')for(let i=0;i<k.p.length;i+=3){mx=Math.max(mx,k.p[i]+8);my=Math.max(my,k.p[i+1]+8)}
  scale=Math.min(w/mx,h/my);cx.setTransform(1,0,0,1,0,0);cx.clearRect(0,0,cv.width,cv.height);cx.setTransform(dpr*scale,0,0,dpr*scale,0,0);cx.lineCap=cx.lineJoin='round';
- for(const k of live())for(let i=0;i<k.p.length;i+=3)seg(k,i);tools()};
+ for(const k of live())if(k!==cur)ink(k);if(cur){snap();ink(cur)}tools()};
 const openInk=k=>{cur=null;key=k;redraw()};
-const dot=e=>{const b=cv.getBoundingClientRect(),w=e.pointerType==='pen'&&e.pressure?1.4+e.pressure*3.6:2.8;cur.p.push(Math.round((e.clientX-b.left)/scale*10)/10,Math.round((e.clientY-b.top)/scale*10)/10,Math.round(w*10));seg(cur,cur.p.length-3)};
+const dot=(e,end)=>{const b=cv.getBoundingClientRect(),p=cur.p,n=p.length;let x=(e.clientX-b.left)/scale,y=(e.clientY-b.top)/scale;
+ // 濾掉筆尖的細微抖動：太近的點不記，新的點往前一點靠攏
+ if(n){const dx=x-p[n-3],dy=y-p[n-2],d=Math.hypot(dx,dy);if(d<(end?.3:1.2))return;if(!end){const f=cur.t==='pen'?.6:.8;x=p[n-3]+dx*f;y=p[n-2]+dy*f}}
+ p.push(Math.round(x*100)/100,Math.round(y*100)/100,32);if(!raf)raf=requestAnimationFrame(stroke)};
 cv.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button)return;
  if(e.pointerType==='pen'){if(cur&&cur.t!=='pen'){page().pop();cur=null;redraw()}penSeen=true}
  // 偵測到觸控筆後，手指和手掌碰到紙面都不會留下筆跡
  else if(e.pointerType==='touch'&&(penSeen||Math.max(e.width,e.height)>60))return;
  if(cur)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(x){}
- cur={c:e.buttons&32?'erase':pen,p:[],t:e.pointerType,id:e.pointerId};page().push(cur);dot(e);tools()});
-cv.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(dot)});
-for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,e=>{if(!cur||e.pointerId!==cur.id)return;delete cur.t;delete cur.id;cur=null;tools();save()});
+ cur={c:e.buttons&32?'erase':pen,p:[],t:e.pointerType,id:e.pointerId};snap();page().push(cur);dot(e);tools()});
+cv.addEventListener('pointermove',e=>{if(!cur||e.pointerId!==cur.id)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];(l.length?l:[e]).forEach(v=>dot(v))});
+for(const t of['pointerup','pointercancel','lostpointercapture'])cv.addEventListener(t,e=>{if(!cur||e.pointerId!==cur.id)return;if(t==='pointerup')dot(e,1);cancelAnimationFrame(raf);stroke();delete cur.t;delete cur.id;cur=null;tools();save()});
 for(const t of['touchstart','touchmove'])cv.addEventListener(t,e=>e.preventDefault(),{passive:false});
 cv.addEventListener('contextmenu',e=>e.preventDefault());
 $('pens').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.id==='shot')return;if(b.dataset.pen)pen=b.dataset.pen;else if(b.id==='undo')page().pop();else page().push({wipe:1});redraw();save()});
@@ -349,7 +400,7 @@ function load(){
  play++;done=false;openInk(sc.id+'-'+mi+'-'+si);
  $('modes').innerHTML=sc.modes.length>1?sc.modes.map((m,i)=>`<button data-m="${i}" aria-pressed="${i===mi}">${m.n}</button>`).join(''):'';
  const raw=sc.modes[mi].steps[si];
- st=raw.barn?barnStep(raw,raw.explore?len:raw.barn):raw.bgf?{...raw,bg:raw.bgf()}:raw;
+ st=raw.free?freeStep(raw):raw.barn?barnStep(raw,raw.explore?len:raw.barn):raw.bgf?{...raw,bg:raw.bgf()}:raw;
  $('auto').hidden=$('redo').hidden=!!st.still;
  st.ropes?initRope():initPut();
  (st.ask||[]).forEach((a,i)=>rec(i).ok&&mark(a));
@@ -383,7 +434,7 @@ function initPut(){
 const rad=a=>a*Math.PI/180;
 function initRope(){
  const {u,o}=st,X=p=>[o[0]+p[0]*u,o[1]+p[1]*u];
- svg.setAttribute('viewBox','0 0 600 420');svg.style.background=st.bg.startsWith('<rect width')?'#a9d468':'';svg.innerHTML=st.bg+'<g id="paint"></g>'+(st.top||'')+'<g id="marks"></g>'+st.ropes.map((r,i)=>`<g data-r="${i}"></g>`).join('')+'<g id="angs" pointer-events="none"></g>';
+ svg.setAttribute('viewBox','0 0 600 420');svg.style.background=st.bg.startsWith('<rect width')?'#a9d468':'';svg.innerHTML=st.bg+'<g id="paint"></g>'+(st.top||'')+'<g id="marks"></g>'+st.ropes.map((r,i)=>`<g data-r="${i}"></g>`).join('')+'<g id="angs" pointer-events="none"></g>'+(st.free?`<g id="peg" class="drag"><circle r="24" fill="transparent" stroke="none"/><circle r="10" fill="#ffd23f" stroke="${INK}" stroke-width="3"/></g>`:'');
  state=st.ropes.map((r,i)=>{
   const total=r.arcs.reduce((t,a)=>t+Math.abs(a.b-a.a),0);
   return{r,i,total,s:r.s||0,turn:0,hit:new Uint8Array(Math.round(total/3)),g:svg.querySelector(`[data-r="${i}"]`)};
@@ -405,13 +456,13 @@ function initRope(){
   const hang=X([(q.a.c[0]+q.p[0])/2,(q.a.c[1]+q.p[1])/2]),sd=w.r.closed?(w.turn<0?-1:1):Math.sign(q.a.b-q.a.a),nx=-Math.sin(rad(q.g))*sd,ny=Math.cos(rad(q.g))*sd;
   if(!w.pet){w.g.innerHTML=`<g></g><g class="drag" tabindex="0" role="slider" aria-label="${w.r.n||'動物'}，用左右鍵移動" aria-valuemin="0" aria-valuemax="${w.total}"><circle r="40" fill="transparent" stroke="none"/><g data-f>${ANI[w.r.an]}</g>${w.r.n?`<g data-b><circle r="11" fill="#ffd23f" stroke="${INK}"/><text y="6" text-anchor="middle" style="font-size:16px">${w.r.n}</text></g>`:''}</g>`;w.pet=w.g.lastChild}
   w.pet.setAttribute('transform',`translate(${E})`);w.pet.setAttribute('aria-valuenow',Math.round(w.s));w.pet.querySelector('[data-f]').setAttribute('transform',`scale(${flip} 1)`);w.pet.querySelector('[data-b]')?.setAttribute('transform',`translate(${5*flip} 0)`);
-  w.g.firstChild.innerHTML=`<polyline points="${P} ${C} ${E}" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><polyline points="${P} ${C} ${E}" fill="none" stroke="#0b6fb8" stroke-width="4" stroke-linejoin="round"/><circle cx="${P[0]}" cy="${P[1]}" r="6"/>${bent?`<circle cx="${C[0]}" cy="${C[1]}" r="6" fill="#c8321f"/>`:''}
+  w.g.firstChild.innerHTML=`<polyline points="${[P,...(q.a.via||[]).map(X),C,E].join(' ')}" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><polyline points="${[P,...(q.a.via||[]).map(X),C,E].join(' ')}" fill="none" stroke="#0b6fb8" stroke-width="4" stroke-linejoin="round"/><circle cx="${P[0]}" cy="${P[1]}" r="6"/>${bent?`<circle cx="${C[0]}" cy="${C[1]}" r="6" fill="#c8321f"/>`:''}
   <g paint-order="stroke" stroke="#fff" stroke-width="5" stroke-linejoin="round">${T(hang[0]+nx*26,hang[1]+ny*18+7,num(q.a.r)+' m','middle','#0b4f86')}</g>`};
  const cover=w=>w.hit.reduce((a,b)=>a+b,0)/w.hit.length;
  const tell=(w,bump)=>{const q=at(w,w.s),bent=q.a.c.join()!==w.r.peg.join();
   read(st.explore?exploreText():`${w.r.n?w.r.n+'：':''}圓心角 ${now(w).v}°${done?'，全部畫好了':w.full?'，範圍畫好了，換下一隻':bump?'，被牆擋住了':bent?`，繩子剩下 ${num(q.a.r)} 公尺在轉`:''}`)};
  const exploreText=()=>{const ar=st.ropes[0].arcs,v=ar.map(a=>a.r*a.r*3.14*Math.abs(a.b-a.a)/360);return`繩長 ${num(len)} 公尺：${ar.length} 個扇形，約 ${num(v.reduce((a,b)=>a+b,0))} 平方公尺`};
- const marks=()=>{$('marks').innerHTML=state.filter(w=>w.full).map(w=>w.r.arcs.map(a=>{const mid=rad((a.a+a.b)/2),big=a.c.join()===w.r.peg.join(),k=w.r.closed?0:w.r.lab?1.3:w.r.frac?1.6:.72,p=X([a.c[0]+a.r*k*Math.cos(mid),a.c[1]+a.r*k*Math.sin(mid)]);
+ const marks=()=>{$('marks').innerHTML=state.filter(w=>w.full).map(w=>w.r.arcs.map(a=>{const mid=rad((a.a+a.b)/2),big=a.c.join()===w.r.peg.join(),k=w.r.closed?0:w.r.lab?1.3:w.r.frac?1.6:.72,p=X([a.c[0]+a.r*k*Math.cos(mid),a.c[1]+a.r*k*Math.sin(mid)]);if(st.free)return'';
    if(st.explore&&!big)return'';if(w.r.closed)return T(p[0],p[1]+a.r*u+24,'整個圓');if(w.r.lab)return T(p[0],p[1]+7,w.r.lab);if(sc.id==='dog')return'';if(w.r.frac)return sFr(p[0]+(w.r.frac===4?52:-2),p[1]+(w.r.frac===4?22:0),1,w.r.frac);
    if(big)return sFr(p[0],p[1],3,4);const e=X([a.c[0]+a.r,a.c[1]+(a.c[1]<0?-a.r*.5:a.r*.5)]);return sFr(e[0]+34,e[1]+(a.c[1]<0?-8:10),1,4)}).join('')).join('')};
  const check=w=>{if(!w.full&&cover(w)>.965){w.hit.fill(1);w.full=true;marks();if(state.every(v=>v.full)&&!st.explore)finish()}};
@@ -430,6 +481,7 @@ function initRope(){
  });
  st.demo=async()=>{const id=++play,again=state.every(v=>v.full);for(const w of state){if(w.full&&!again)continue;w.s=0;w.turn=0;let last=0;if(!await run(Math.max(1500,w.total*13),k=>{const t=k*w.total;go(w,w.s+(t-last));last=t}))return;if(id!==play)return}};
  if(st.explore){const w=state[0];w.hit.fill(1);w.full=true;marks();paint();read(exploreText())}else read(state.length>1?`拖動動物（共 ${state.length} 隻）`:'拖動動物，把繩子拉直繞一繞');
+ if(st.free)pegDrag();
 }
 // ---------- 作答面板 ----------
 // 每一步的所有問題一開始就全部顯示，可以依任何順序作答；答案存在這個分頁裡
@@ -446,14 +498,16 @@ function panel(){
  const steps=sc.modes[mi].steps,ask=st.ask||[];act=-1;
  let h=steps.length>1?`<div id="steps" class="row">${steps.map((x,i)=>`<button data-s="${i}" aria-label="第 ${i+1} 步" ${i===si?'aria-current="step"':''}>${i+1}</button>`).join('')}</div>`:'';
  h+=`<p id="say">${st.say}</p>`;
+ if(st.free)h+=frForm();
  if(st.explore)h+=`<label for="range">繩子長 <b id="lv">${num(len)}</b> 公尺</label><input id="range" type="range" min="3" max="14" step="1" value="${len}"><div id="ex">${exHtml()}</div>`;
- $('panel').innerHTML=h+ask.map((a,i)=>askHtml(i)).join('')+'<div id="end"></div>';ending();
+ $('panel').innerHTML=h+ask.map((a,i)=>askHtml(i)).join('')+'<div id="end"></div>';if(st.free)frText();ending();
 }
 // 這一題共答錯幾次、幾個小題看過答案，寫在答句旁邊給老師看
 const peekN=()=>{const mine=o=>Object.keys(o).filter(k=>k.startsWith(sc.id+'-')),n=mine(peeks).length,m=mine(miss).reduce((t,k)=>t+miss[k],0);return(m?`<span class="peek miss">這一題共答錯 ${m} 次</span>`:'')+(n?`<span class="peek">這一題有 ${n} 個小題看過答案</span>`:'')};
 // 全部答對後，出現答句和下一步
 function ending(){
  const e=$('end'),steps=sc.modes[mi].steps,ask=st.ask||[];if(!e)return;
+ if(st.free){e.innerHTML=done?frSum():'<p class="lock">把範圍全部畫完，這裡會列出每一個扇形和面積。</p>';return}
  if(!ask.length||nextOf()>=0){e.innerHTML='';return}
  const last=ask[ask.length-1];
  if(si<steps.length-1){e.innerHTML='<button class="main" id="next">下一步</button>';return}
@@ -486,13 +540,14 @@ $('panel').addEventListener('submit',e=>{e.preventDefault();const b=e.target.clo
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,q=b.closest('.ask'),i=q?+q.dataset.i:-1;
  if(d.n){const v=$('ans'+act);v.value=d.n==='del'?v.value.slice(0,-1):(v.value+d.n).slice(0,8);rec(act).v=v.value;keep()}
  else if(d.c!==undefined)+d.c===st.ask[i].a?right(i):wrong(i);
+ else if(d.pick){fr[d.pick]=d.to;fitFr();load()}
  else if(d.s!==undefined){si=+d.s;load()}
  else if(b.id==='next'){si++;load()}else if(b.id==='nextm'){mi++;si=0;load()}
  else if(b.id==='nextq'){location.hash=S[S.indexOf(sc)+1].id;scrollTo(0,0)}
  else if(d.peek!==undefined){peeks[key+'-'+i]=1;right(i)}
  else if(b.id==='back'){unsure();if(!COARSE)$('ans'+i).focus()}
  else if(b.id==='sureok'){const a=st.ask[i],n=typed($('ans'+i).value);unsure();Math.abs(n-a.a)<.001?right(i):wrong(i,a.trap&&a.trap[n])}});
-$('panel').addEventListener('input',e=>{if(e.target.id.startsWith('ans')){const i=+e.target.closest('.ask').dataset.i;rec(i).v=e.target.value;keep();return unsure()}if(e.target.id!=='range')return;len=+e.target.value;play++;st=barnStep(sc.modes[mi].steps[si],len);initRope();$('lv').textContent=num(len);$('ex').innerHTML=exHtml()});
+$('panel').addEventListener('input',e=>{if(e.target.dataset.fr){fr[e.target.dataset.fr]=+e.target.value;return frSet()}if(e.target.id.startsWith('ans')){const i=+e.target.closest('.ask').dataset.i;rec(i).v=e.target.value;keep();return unsure()}if(e.target.id!=='range')return;len=+e.target.value;play++;st=barnStep(sc.modes[mi].steps[si],len);initRope();$('lv').textContent=num(len);$('ex').innerHTML=exHtml()});
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.m;si=0;load()}};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(location.hash==='#'+b.dataset.i)open(b.dataset.i);else location.hash=b.dataset.i};
 $('redo').onclick=()=>{delete book[key];keep();load()};
