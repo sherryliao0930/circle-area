@@ -125,9 +125,8 @@ const G1='#bfe6cb',G2='#55b37d',O1='#fbd3a2',O2='#f0903a',BL='#8fd0f5',PU='#b79b
 
 // ---------- 107 頁：拼圖步驟 ----------
 const R=170,Y=125;
-// 長方形宿舍的長、寬標示：長標在長邊旁（low=1 標在下邊），寬標在右邊的短邊旁，兩端有短線
-const dims=(x,y,w,h,ta,tb,c,low)=>{const Y=low?y+h-15:y+18,X=x+w-22,a=low?y+8:y+33,b=low?y+h-30:y+h-8,m=(a+b)/2,l=(p,q,r,s)=>`M${p},${q}L${r},${s}`,cx=x+w/2;
- return`<path d="${l(x+7,Y,cx-26,Y)+l(cx+26,Y,x+w-7,Y)+l(x+7,Y-5,x+7,Y+5)+l(x+w-7,Y-5,x+w-7,Y+5)+l(X,a,X,m-13)+l(X,m+13,X,b)+l(X-5,a,X+5,a)+l(X-5,b,X+5,b)}" fill="none" stroke="${c}" stroke-width="2"/>`+T(cx,Y+7,ta,'middle',c)+T(X,m+7,tb,'middle',c)};
+// 長方形宿舍的長、寬：長標在長邊旁的中間（low=1 標在下邊），寬標在右邊短邊旁的中間
+const dims=(x,y,w,h,ta,tb,c,low)=>T(x+w/2,low?y+h-9:y+25,ta,'middle',c)+T(x+w-7,y+h/2+(low?2:12),tb,'end',c);
 const pc=(d,fill,x,y,k,o=1)=>({d,fill,x,y,k,o}), sl=(x,y,k)=>({x,y,k});
 const q6bg=D(box(R),215,Y,'#fff',dash)+dimH(215,385,Y-12,'10 cm');
 const two=(say,ask)=>({say,bg:q6bg,pieces:[pc(sec1(R),G1,15,Y+50,1,.65),pc(sec2(R),G1,415,Y-50,2,.65)],slots:[sl(215,Y,1),sl(215,Y,2)],after:D(leaf(R),215,Y,G2)+T(300,Y+93,'重疊'),read:'深綠色是兩片都蓋到的地方。',ask});
@@ -272,7 +271,7 @@ const freeStep=raw=>{
  let grid='';for(let x=o[0]%u-Math.ceil(300/u)*u;x<900;x+=u)grid+=`M${x},-200V620`;for(let y=o[1]%u-Math.ceil(200/u)*u;y<620;y+=u)grid+=`M-300,${y}H900`;
  const m=H.v.reduce((q,v)=>[q[0]+v[0]/n,q[1]+v[1]/n],[0,0]),C=S(m),px=Math.min(...H.e)*u;
  const top=`<path d="M${H.v.map(S).join('L')}Z" fill="#a8623a" stroke="#17261e" stroke-width="3" stroke-linejoin="round"/>`+H.v.map((v,j)=>{const q=S(v),dx=C[0]-q[0],dy=C[1]-q[1],d=Math.hypot(dx,dy),z=fr.sh==='tr'?24:19;return`<text x="${q[0]+dx/d*z}" y="${q[1]+dy/d*z+5}" text-anchor="middle" style="fill:#fff;font-size:15px">${NM[j]}</text>`}).join('')
-  +(fr.sh==='re'&&fr.a*u>=112&&fr.b*u>=80?dims(...S(H.v[0]).map((z,j)=>z+(j?0:12)),fr.a*u-24,fr.b*u,`${fr.a} m`,`${fr.b} m`,'#fff'):fr.sh==='re'?(fr.a*u>=92?T(C[0],S(H.v[0])[1]+27,`${fr.a} m`,'middle','#fff'):'')+(fr.b*u>=70&&fr.a*u>=46?T(S(H.v[1])[0]-5,C[1]+(fr.b*u<92?12:7),`${fr.b} m`,'end','#fff'):''):px>74?T(C[0],fr.sh==='tr'?S(H.v[2])[1]-12:S(H.v[0])[1]+27,`${fr.a} m`,'middle','#fff'):'');
+  +(fr.sh==='re'&&fr.a*u>=112&&fr.b*u>=80?dims(...S(H.v[0]),fr.a*u,fr.b*u,`${fr.a} m`,`${fr.b} m`,'#fff'):fr.sh==='re'?(fr.a*u>=92?T(C[0],S(H.v[0])[1]+27,`${fr.a} m`,'middle','#fff'):'')+(fr.b*u>=70&&fr.a*u>=46?T(S(H.v[1])[0]-5,C[1]+(fr.b*u<92?12:7),`${fr.b} m`,'end','#fff'):''):px>74?T(C[0],fr.sh==='tr'?S(H.v[2])[1]-12:S(H.v[0])[1]+27,`${fr.a} m`,'middle','#fff'):'');
  return{...raw,u,o,S,H,bg:`<rect width="600" height="420" fill="#a9d468"/><path d="${grid}" stroke="#ffffff70" fill="none"/>`,top,
   ropes:[{n:'',an:fr.an,peg:at,arcs,s:fw.length*H.x+.01}]};
 };
