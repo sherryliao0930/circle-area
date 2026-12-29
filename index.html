@@ -254,9 +254,11 @@ const SMALL=70; // 半徑小於這個像素數的扇形，動物會站到弧線�
 const SH={sq:'正方形',re:'長方形',tr:'正三角形'},PET={cow:'牛',sheep:'羊',dog:'狗'},NM='ABCD';
 let fr={sh:'sq',a:6,b:4,L:8,an:'cow',p:0};
 const house=()=>{const{sh,a}=fr,b=sh==='sq'?a:fr.b,h=a*Math.sqrt(3)/2;return sh==='tr'?{v:[[a/2,0],[a,h],[0,h]],e:[a,a,a],d:[60,180,300],x:120,P:3*a}:{v:[[0,0],[a,0],[a,b],[0,b]],e:[a,b,a,b],d:[0,90,180,270],x:90,P:2*(a+b)}};
-const spot=(H,p)=>{let k=0;while(p>=H.e[k])p-=H.e[k++];const g=H.d[k]*Math.PI/180;return{k,t:p,at:[H.v[k][0]+p*Math.cos(g),H.v[k][1]+p*Math.sin(g)]}};
+const spot=(H,p)=>{let k=0;p%=H.P;while(p>=H.e[k])p-=H.e[k++];const g=H.d[k]*Math.PI/180;return{k,t:p,at:[H.v[k][0]+p*Math.cos(g),H.v[k][1]+p*Math.sin(g)]}};
 // 繩子最長是周長的一半：再長的話，從左右兩邊繞過來的範圍會重疊
-const fitFr=()=>{const P=house().P;fr.p=Math.min(fr.p,P-1);fr.L=Math.min(fr.L,Math.floor(P/2))};
+const fitFr=()=>{const P=house().P;fr.p=Math.min(fr.p,P);fr.L=Math.min(fr.L,Math.floor(P/2))};
+// 改宿舍形狀或邊長時，拴在頂點的仍留在同一個頂點，拴在邊上的仍留在同一邊
+const frPut=(key,v)=>{const{k,t}=spot(house(),fr.p);fr[key]=v;if('sh a b'.includes(key)){const H=house(),j=Math.min(k,H.v.length-1);fr.p=H.e.slice(0,j).reduce((x,y)=>x+y,0)+Math.min(t,H.e[j]-1)}};
 const freeStep=raw=>{
  const H=house(),n=H.v.length,{k,t,at}=spot(H,fr.p),L=fr.L,main=t?180:180+H.x,fw=[],bw=[];
  let r=L-(H.e[k]-t),i=(k+1)%n,g=H.d[k],via=[];
@@ -275,20 +277,22 @@ const freeStep=raw=>{
  return{...raw,u,o,S,H,bg:`<rect width="600" height="420" fill="#a9d468"/><path d="${grid}" stroke="#ffffff70" fill="none"/>`,top,
   ropes:[{n:'',an:fr.an,peg:at,arcs,s:fw.length*H.x+.01}]};
 };
-const where=()=>{const H=house(),{k,t}=spot(H,fr.p);return t?`${NM[k]}${NM[(k+1)%H.v.length]} 邊上，離 ${NM[k]} 點 ${t} 公尺`:`頂點 ${NM[k]}`};
+const where=()=>{const H=house(),{k,t}=spot(H,fr.p),z=NM[(k+1)%H.v.length],far=t>H.e[k]/2;return t?`${NM[k]}${z} 邊上，離 ${far?z:NM[k]} 點 ${far?H.e[k]-t:t} 公尺`:`頂點 ${NM[k]}`};
 const frRow=(k,t,min,max)=>`<label class="set${k==='p'&&fr.sh!=='re'?' all':''}"><span>${t} <b data-v="${k}"></b></span><input type="range" data-fr="${k}" min="${min}" max="${max}" step="1" value="${fr[k]}" aria-label="${t}"></label>`;
 const frPick=(k,t,o)=>`<div class="set"><span>${t}</span><div class="row">${Object.entries(o).map(([v,n])=>`<button class="tool" data-pick="${k}" data-to="${v}" aria-pressed="${fr[k]===v}">${n}</button>`).join('')}</div></div>`;
-const frForm=()=>`<div class="sets">${frPick('sh','宿舍',SH)}${frPick('an','動物',PET)}${frRow('a',fr.sh==='re'?'長':'邊長',2,12)}${fr.sh==='re'?frRow('b','寬',2,12):''}${frRow('L','繩子長',1,Math.floor(house().P/2))}${frRow('p','拴在',0,house().P-1)}</div>`;
-const frText=()=>{const P=house().P,mx={p:P-1,L:Math.floor(P/2)};for(const e of $('panel').querySelectorAll('[data-fr]')){const k=e.dataset.fr;if(mx[k])e.max=mx[k];e.value=fr[k]}
+const frForm=()=>`<div class="sets">${frPick('sh','宿舍',SH)}${frPick('an','動物',PET)}${frRow('a',fr.sh==='re'?'長':'邊長',2,12)}${fr.sh==='re'?frRow('b','寬',2,12):''}${frRow('L','繩子長',1,Math.floor(house().P/2))}${frRow('p','拴在',0,house().P)}</div>`;
+const frText=()=>{const P=house().P,mx={p:P,L:Math.floor(P/2)};for(const e of $('panel').querySelectorAll('[data-fr]')){const k=e.dataset.fr;if(mx[k])e.max=mx[k];e.value=fr[k]}
  for(const e of $('panel').querySelectorAll('[data-v]')){const k=e.dataset.v;e.textContent=k==='p'?where():fr[k]+' 公尺'+(k==='L'?`（最長 ${mx.L}）`:'')}};
 const frSet=()=>{fitFr();play++;done=false;st=freeStep(sc.modes[mi].steps[si]);initRope();frText();ending()};
 const FR={90:[1,4],120:[1,3],180:[1,2],270:[3,4],300:[5,6]};
-const frSum=()=>{let sum=0;const A=st.ropes[0].arcs,main=st.ropes[0].peg,h=[...A].sort((a,b)=>(b.c===main)-(a.c===main)||b.r-a.r).map((a,i)=>{const g=Math.round(a.a-a.b),v=+(a.r*a.r*3.14*g/360).toFixed(2);sum+=v;return`<div class="ask"><p>${a.c===main?'以拴繩子的點為圓心':`繞過牆角 ${NM[st.H.v.indexOf(a.c)]}，繩子剩下 ${num(a.r)} 公尺`}，圓心角 ${g}°</p><b>${num(a.r)}×${num(a.r)}×3.14×${F(...FR[g])} 約 ${num(v)}</b></div>`}).join('');
+const frSum=()=>{let sum=0;const A=st.ropes[0].arcs,main=st.ropes[0].peg,h=[...A].sort((a,b)=>(b.c===main)-(a.c===main)||b.r-a.r).map((a,i)=>{const g=Math.round(a.a-a.b),v=+(a.r*a.r*3.14*g/360).toFixed(2);sum+=v;return`<div class="ask"><p>${a.c===main?'以拴繩子的點為圓心':`繞過牆角 ${NM[st.H.v.indexOf(a.c)]}，繩子剩下 ${fr.L} − ${num(fr.L-a.r)} = ${num(a.r)} 公尺`}，圓心角 ${g}°</p><b>${num(a.r)}×${num(a.r)}×3.14×${F(...FR[g])} 約 ${num(v)}</b></div>`}).join('');
  return h+`<div class="fin">${PET[fr.an]}的活動範圍是 ${A.length} 個扇形，合起來約 ${num(sum)} 平方公尺</div>`};
 // 直接拖動拴繩子的點，每 1 公尺一格，放開後重新畫
 const pegDrag=()=>{const g=$('peg'),H=st.H;let on=false,p=fr.p;const put=()=>g.setAttribute('transform',`translate(${st.S(spot(H,p).at)})`);put();
  g.onpointerdown=e=>{e.preventDefault();play++;on=true;g.setPointerCapture(e.pointerId);svg.querySelector('[data-r]').style.opacity=.25};
- g.onpointermove=e=>{if(!on)return;const q=pt(e);let best=1e9;for(let i=0;i<H.P;i++){const z=st.S(spot(H,i).at),d=Math.hypot(z[0]-q.x,z[1]-q.y);if(d<best){best=d;p=i}}put();const old=fr.p;fr.p=p;frText();fr.p=old};
+ g.onpointermove=e=>{if(!on)return;const q=pt(e);let best=1e9;for(let i=0;i<H.P;i++){const z=st.S(spot(H,i).at),d=Math.hypot(z[0]-q.x,z[1]-q.y);if(d<best){best=d;p=i}}
+  // 靠近頂點就吸到頂點上，避免看起來在頂點、其實差 1 公尺
+  H.v.forEach((v,j)=>{const z=st.S(v),n=H.v.length,lim=Math.min(26,.3*st.u*Math.min(H.e[j],H.e[(j+n-1)%n]));if(Math.hypot(z[0]-q.x,z[1]-q.y)<lim)p=H.e.slice(0,j).reduce((x,y)=>x+y,0)});put();const old=fr.p;fr.p=p;frText();fr.p=old};
  g.onpointerup=g.onpointercancel=()=>{if(!on)return;on=false;fr.p=p;frSet()}};
 // ---------- 動物 ----------
 // 圖片由 gpt-image-2.6 繪製，直接放在檔案裡，不需要另外下載；[寬, 高, 圖]
@@ -558,14 +562,14 @@ $('panel').addEventListener('submit',e=>{e.preventDefault();const b=e.target.clo
 $('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,q=b.closest('.ask'),i=q?+q.dataset.i:-1;
  if(d.n){const v=$('ans'+act);v.value=d.n==='del'?v.value.slice(0,-1):(v.value+d.n).slice(0,8);rec(act).v=v.value;keep()}
  else if(d.c!==undefined)+d.c===st.ask[i].a?right(i):wrong(i);
- else if(d.pick){fr[d.pick]=d.to;fitFr();load()}
+ else if(d.pick){frPut(d.pick,d.to);fitFr();load()}
  else if(d.s!==undefined){si=+d.s;load()}
  else if(b.id==='next'){si++;load()}else if(b.id==='nextm'){mi++;si=0;load()}
  else if(b.id==='nextq'){location.hash=S[S.indexOf(sc)+1].id;scrollTo(0,0)}
  else if(d.peek!==undefined){peeks[key+'-'+i]=1;right(i)}
  else if(b.id==='back'){unsure();if(!COARSE)$('ans'+i).focus()}
  else if(b.id==='sureok'){const a=st.ask[i],n=typed($('ans'+i).value);unsure();Math.abs(n-a.a)<.001?right(i):wrong(i,a.trap&&a.trap[n])}});
-$('panel').addEventListener('input',e=>{if(e.target.dataset.fr){fr[e.target.dataset.fr]=+e.target.value;return frSet()}if(e.target.id.startsWith('ans')){const i=+e.target.closest('.ask').dataset.i;rec(i).v=e.target.value;keep();return unsure()}if(e.target.id!=='range')return;len=+e.target.value;play++;st=barnStep(sc.modes[mi].steps[si],len);initRope();$('lv').textContent=num(len);$('ex').innerHTML=exHtml()});
+$('panel').addEventListener('input',e=>{if(e.target.dataset.fr){frPut(e.target.dataset.fr,+e.target.value);return frSet()}if(e.target.id.startsWith('ans')){const i=+e.target.closest('.ask').dataset.i;rec(i).v=e.target.value;keep();return unsure()}if(e.target.id!=='range')return;len=+e.target.value;play++;st=barnStep(sc.modes[mi].steps[si],len);initRope();$('lv').textContent=num(len);$('ex').innerHTML=exHtml()});
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.m;si=0;load()}};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(location.hash==='#'+b.dataset.i)open(b.dataset.i);else location.hash=b.dataset.i};
 $('redo').onclick=()=>{delete book[key];keep();load()};
