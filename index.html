@@ -44,15 +44,16 @@ svg.stage{display:block;width:100%;max-height:46vh;-webkit-touch-callout:none;bo
 #steps button{width:48px;border:2px solid var(--line);background:var(--field);border-radius:50%;font-weight:700}
 #steps button[aria-current=step]{background:var(--sun);border-color:var(--sun);color:#17261e}
 .ask,.main{scroll-margin-bottom:16px}
-.ask{border-top:2px solid var(--line);padding:12px 0}
-.ask p{margin:0 0 8px}
-.ask input{width:130px;height:46px;border:2px solid var(--soft);border-radius:10px;background:var(--field);padding:0 12px;font-size:20px;font-weight:700}
-.ask.ok{color:var(--ok);font-weight:700;padding:6px 0;font-size:16px}.ask.ok p{margin:0}
+.ask{border-top:2px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}.ask>p{flex:1 1 210px}.ask>#sure,.ask>#keys,.ask>.msg{flex:1 0 100%}.ask>.msg:empty{display:none}
+.ask p{margin:0}
+.ask input{width:104px;height:48px;border:2px solid var(--soft);border-radius:10px;background:var(--field);padding:0 12px;font-size:20px;font-weight:700}
+.ask input:focus,.ask.on input{border-color:#d1440c;background:light-dark(#fffbe0,#33301a)}.ask form{gap:6px}.ask .main{padding-inline:14px}
+.ask.ok{color:var(--ok);font-weight:700;padding:6px 0;font-size:16px;display:block}
 .peek{display:inline-block;background:#ffd9c7;color:#8a2608;border:2px solid #d1440c;border-radius:8px;padding:0 8px;margin-left:8px;font-size:14px;font-weight:700}
-#sure{border:3px solid #d1440c;border-radius:12px;padding:10px 14px;margin-top:10px;background:light-dark(#fff4ec,#3a231a)}
+#sure{border:3px solid #d1440c;border-radius:12px;padding:10px 14px;background:light-dark(#fff4ec,#3a231a)}
 #sure p{margin:0 0 8px;font-weight:700}
-#form.wait .main,#form.wait~#keys{display:none}
-.msg{color:var(--red);margin-top:8px!important}
+form.wait .main,form.wait~#keys{display:none}#end{padding-top:8px}
+.msg{color:var(--red)}
 .fin{background:var(--okbg);border-radius:12px;padding:12px 16px;font-weight:700;margin:6px 0 12px}
 .lock{color:var(--soft);margin:0}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.8em;margin:0 3px}
@@ -70,10 +71,10 @@ svg.stage{display:block;width:100%;max-height:46vh;-webkit-touch-callout:none;bo
 #paper{position:relative;flex:1;min-height:0;background:#fff linear-gradient(#dbe8ee 1px,transparent 1px) 0 -1px/100% 48px}
 #ink{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #tip{position:absolute;left:0;right:0;top:36%;margin:0;text-align:center;color:#5b6b62;pointer-events:none;font-size:18px}
-#keys{display:grid;grid-template-columns:repeat(12,minmax(0,60px));gap:6px;margin-top:10px}
+#keys{display:grid;grid-template-columns:repeat(12,minmax(0,60px));gap:6px}
 #keys button{border:2px solid var(--line);background:var(--field);font-size:21px;font-weight:700;padding:0}
 #modes:not(:empty)~#pad{height:clamp(440px,calc(100dvh - 300px),820px)}
-@media(min-width:900px) and (max-height:860px){main{gap:8px 18px;padding-top:8px}#q{font-size:21px;line-height:1.4}svg.stage{max-height:41vh}#bar{margin-top:6px}#say{font-size:17px;line-height:1.5;margin-bottom:8px}.ask{padding:8px 0}.ask.ok{padding:4px 0}#pad{height:calc(100dvh - 206px)}#modes:not(:empty)~#pad{height:calc(100dvh - 268px)}}
+@media(min-width:900px) and (max-height:860px){main{gap:8px 18px;padding-top:8px}#q{font-size:21px;line-height:1.4}svg.stage{max-height:41vh}#bar{margin-top:6px}#say{font-size:17px;line-height:1.5;margin-bottom:8px}.ask{padding:6px 0}.ask.ok{padding:4px 0}#pad{height:calc(100dvh - 206px)}#modes:not(:empty)~#pad{height:calc(100dvh - 268px)}}
 @media(min-width:900px) and (max-width:1240px){#pens{gap:5px}#pens button{min-width:44px;padding:2px 4px;font-size:15px}}
 /* 平板直向：圖在上，題目在左、計算紙在右 */
 @media(max-width:899px){main{grid-template:"q q" auto "m m" auto "s s" auto "a p" 1fr/minmax(0,1fr) minmax(0,1.1fr)}svg.stage{max-height:38vh}#keys{grid-template-columns:repeat(6,minmax(0,1fr))}#pad,#modes:not(:empty)~#pad{height:clamp(420px,46dvh,640px)}#pens{gap:4px;padding:6px 5px}#pens button{min-width:42px;padding:2px 5px;font-size:15px}}
@@ -168,14 +169,14 @@ const arrow=(x1,y1,x2,y2)=>`<g stroke="#53645a" stroke-width="4" fill="none" str
 const brain=(i,say,read)=>{const f=FIG[i],t=f.cut(BR);return{say,read,vb:'0 0 600 426',shelf:i,
  miss:'還沒對準。看看虛線，讓白色的部分在中間靠在一起。',
  bgf:()=>`<g opacity=".16">${figOf(f,70,BY,BR)}</g>`+D(rc(0,0,2*BR,2*BR),70,BY,'none',dash+' stroke-opacity=".5"')+dimH(70,70+2*BR,BY-12,'10 m')+T(150,234,'圖'+f.n)+arrow(258,BY+BR,342,BY+BR)+D(rc(0,0,2*BR,2*BR),370,BY,'#fff')+T(450,234,'重新排好')+shelfBg(),
- pieces:t.map((q,k)=>({...pc(q[0]+q[1],f.col,70,BY,k),svg:tile(q,f.col)})),slots:f.mv.map(([a,b],k)=>sl(370+a*BR,BY+b*BR,k)),after:thumb(i),ask:[]}};
+ pieces:t.map((q,k)=>({...pc(q[0]+q[1],f.col,70,BY,k),svg:tile(q,f.col)})),slots:f.mv.map(([a,b],k)=>sl(370+a*BR,BY+b*BR,k)),after:thumb(i),ask:[areaQ(`圖${f.n}鋪色部分的面積大約是多少？`,21.5,m2,'10×10－5×5×3.14＝21.5',{78.5:'78.5 是圓的面積。鋪色部分＝正方形－圓。',100:'100 是整個正方形的面積，要扣掉白色部分。'})]}};
 const under=(t,y,c)=>[0,1,2].map(i=>T(100+i*200,y,t,'middle',c)).join('');
 
 const areaQ=(t,a,u,f,trap)=>({t,a,u,f,trap});
 const cm='平方公分', m2='平方公尺';
 const S=[
 {id:'q6',tab:'第 6 題',pg:'107 頁・葉形',q:`用 2 個 ${F(1,4)} 圓的扇形合起來拼成邊長 10 公分的正方形，重疊的深綠色面積大約是多少平方公分？`,modes:[
- {n:'拼一拼',steps:[two('把兩片扇形拖進虛線正方形裡，看看哪裡重疊了。',[{t:'重疊的深綠色，是被扇形蓋了幾層？',ch:['1 層','2 層'],a:1,f:'深綠色蓋了 2 層，淺綠色只蓋了 1 層。'}])]},
+ {n:'拼一拼',steps:[two('把兩片扇形拖進虛線正方形裡，看看哪裡重疊了。',[{t:'重疊的深綠色，是被扇形蓋了幾層？',ch:['1 層','2 層'],a:1,f:'深綠色蓋了 2 層，淺綠色只蓋了 1 層。'},areaQ('深綠色葉形的面積大約是多少？',57,cm,`10×10×3.14×${F(1,4)}×2－10×10＝57`,{78.5:`78.5 是 1 片 ${F(1,4)} 圓扇形的面積。`,157:'157 是 2 片扇形的面積，疊了兩層的地方多算了一次。',28.5:'28.5 是半片葉形，整片有 2 個半片。',21.5:'21.5 是 1 塊空白的面積。'})])]},
  {n:'做法一：正方形減空白',steps:[
   minus({say:`整個正方形，減掉 ${F(1,4)} 圓的扇形，會剩下什麼圖形？把扇形拖到減號後面。`,dim:'10 cm',stay:[[cor1(Q),GY]],out:[[sec1(Q),G1]],res:[[cor1(Q),GY]],read:'正方形－扇形＝1 塊灰色空白',ask:[
    {...areaQ('正方形的面積是多少？',100,cm,'10×10＝100'),on:cap(0,'100')},{...areaQ(`${F(1,4)} 圓的扇形面積大約是多少？`,78.5,cm,`10×10×3.14×${F(1,4)}＝78.5`,{314:`314 是整個圓。扇形只有 ${F(1,4)} 圓喔。`}),on:cap(1,'78.5')},{...areaQ('剩下的灰色空白，面積大約是多少？',21.5,cm,'100－78.5＝21.5'),on:cap(2,'21.5')}]}),
@@ -325,7 +326,7 @@ $('shot').onclick=async()=>{const b=$('shot');b.disabled=true;b.textContent='製
  b.disabled=false;setTimeout(()=>{b.textContent='下載 JPG'},2500)};
 
 // ---------- 狀態 ----------
-let sc=S[0],mi=0,si=0,st,play=0,done=false,ai=0,len=10,state=[];
+let sc=S[0],mi=0,si=0,st,play=0,done=false,act=-1,len=10,state=[];
 let seen={};try{seen=JSON.parse(localStorage.getItem('circle-area')||'{}')}catch(e){}
 const still=matchMedia('(prefers-reduced-motion:reduce)');
 const pt=e=>{const m=svg.getScreenCTM().inverse();return new DOMPoint(e.clientX,e.clientY).matrixTransform(m)};
@@ -341,18 +342,19 @@ function open(id,m=0,i=0){
  $('q').innerHTML=sc.q;load();
 }
 function load(){
- play++;done=false;ai=0;openInk(sc.id+'-'+mi+'-'+si);
+ play++;done=false;openInk(sc.id+'-'+mi+'-'+si);
  $('modes').innerHTML=sc.modes.length>1?sc.modes.map((m,i)=>`<button data-m="${i}" aria-pressed="${i===mi}">${m.n}</button>`).join(''):'';
  const raw=sc.modes[mi].steps[si];
  st=raw.barn?barnStep(raw,raw.explore?len:raw.barn):raw.bgf?{...raw,bg:raw.bgf()}:raw;
  $('auto').hidden=$('redo').hidden=!!st.still;
  st.ropes?initRope():initPut();
+ (st.ask||[]).forEach((a,i)=>rec(i).ok&&mark(a));
  panel();
 }
 function finish(){
  if(done)return;done=true;if(st.shelf!==undefined)shelf.add(st.shelf);
  if(!st.ropes){read(st.read);if(st.after)svg.insertAdjacentHTML('beforeend',`<g class="after" pointer-events="none">${st.after}</g>`)}
- panel();show();
+ ending();
 }
 // ---------- 拼圖 ----------
 function initPut(){
@@ -418,55 +420,69 @@ function initRope(){
  st.demo=async()=>{const id=++play;for(const w of state){if(w.full&&!st.explore)continue;w.s=0;const extra=w.r.closed?w.total:w.total;let last=0;if(!await run(Math.max(1500,w.total*13),k=>{const t=k*extra;go(w,w.s+(t-last));last=t}))return;if(id!==play)return;const e=w.s,h=(w.r.s||0)-e;if(!w.r.closed&&!await run(700,k=>{w.s=e+h*k;draw(w)}))return}};
  if(st.explore){const w=state[0];w.hit.fill(1);w.full=true;marks();paint();read(exploreText())}else read(state.length>1?`拖動動物（共 ${state.length} 隻）`:'拖動動物，把繩子拉直繞一繞');
 }
-// ---------- 右側面板 ----------
+// ---------- 作答面板 ----------
+// 每一步的所有問題一開始就全部顯示，可以依任何順序作答；答案存在這個分頁裡
+let book={};try{book=JSON.parse(sessionStorage.getItem('circle-area-ans')||'{}')}catch(e){}
+const keep=()=>{try{sessionStorage.setItem('circle-area-ans',JSON.stringify(book));sessionStorage.setItem('circle-area-peek',JSON.stringify(peeks))}catch(e){}};
+const rec=i=>{const b=book[key]||(book[key]={});return b[i]||(b[i]={v:'',ok:0,n:0})};
+const mark=a=>{if(a.on)svg.insertAdjacentHTML('beforeend',`<g class="after">${a.on}</g>`)};
+const askHtml=i=>{const a=st.ask[i],m=rec(i);
+ if(m.ok)return`<div class="ask ok" data-i="${i}"><p>${a.t}${tag(i)}</p>${a.f}${a.u?' '+a.u:''}</div>`;
+ return`<div class="ask" data-i="${i}"><p>${a.t}${tag(i)}</p>${a.ch?`<div class="row">${a.ch.map((c,k)=>`<button class="tool" data-c="${k}">${c}</button>`).join('')}</div>`:`<form class="row"><input id="ans${i}" value="${m.v.replace(/[&"<]/g,'')}" inputmode="${COARSE?'none':'decimal'}" autocomplete="off" aria-label="填答案"><span>${a.u}</span><button class="main">對答案</button></form>`}<p class="msg" role="status"></p>${m.n>2?'<button class="tool" data-peek>看答案（會留下標記）</button>':''}</div>`};
+const box4=i=>$('panel').querySelector(`.ask[data-i="${i}"]`);
+const nextOf=()=>{const ask=st.ask||[];return ask.findIndex((a,i)=>!rec(i).ok)};
 function panel(){
- const steps=sc.modes[mi].steps,ask=st.ask||[],end=done&&ai>=ask.length;
+ const steps=sc.modes[mi].steps,ask=st.ask||[];act=-1;
  let h=steps.length>1?`<div id="steps" class="row">${steps.map((x,i)=>`<button data-s="${i}" aria-label="第 ${i+1} 步" ${i===si?'aria-current="step"':''}>${i+1}</button>`).join('')}</div>`:'';
  h+=`<p id="say">${st.say}</p>`;
  if(st.explore)h+=`<label for="range">繩子長 <b id="lv">${num(len)}</b> 公尺</label><input id="range" type="range" min="3" max="14" step="1" value="${len}"><div id="ex">${exHtml()}</div>`;
- else if(!done)h+=`<p class="lock">${ask.length?'完成操作後，這裡會出現算一算。':'拼好之後再往下一步。'}</p>`;
- else{
-  ask.slice(0,ai).forEach((a,i)=>h+=`<div class="ask ok"><p>${a.t}${tag(i)}</p>${a.f}${a.u?' '+a.u:''}</div>`);
-  if(ai<ask.length){const a=ask[ai];h+=`<div class="ask"><p>${a.t}${tag(ai)}</p>${a.ch?`<div class="row">${a.ch.map((c,i)=>`<button class="tool" data-c="${i}">${c}</button>`).join('')}</div>`:`<form class="row" id="form"><input id="ans" inputmode="${COARSE?'none':'decimal'}" autocomplete="off" aria-label="答案"><span>${a.u}</span><button class="main">對答案</button></form>${COARSE?`<div id="keys" aria-label="數字鍵盤">${[..."123456789.0"].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')}<button type="button" data-n="del" aria-label="刪除">⌫</button></div>`:''}`}<p class="msg" id="msg" role="status"></p></div>`}
-  if(end){
-   const last=ask[ask.length-1];
-   if(si<steps.length-1)h+=`<button class="main" id="next">下一步</button>`;
-   else{h+=`<div class="fin">${ask.length&&last.a&&!last.ch&&last.u!=='公分'?`答：${sc.id==='brain'?'三個圖一樣大，都約 21.5':'約 '+(sc.id==='q8'?'A 羊 12.56、B 羊 6.28、C 羊 3.14':sc.id==='dog'?'A 狗 18.84、B 狗 37.68':last.a)} ${last.u}`:'拼好了！接著選一種做法來算。'}</div>`;
-    const S1=S[S.indexOf(sc)+1];h+=mi<sc.modes.length-1?`<button class="main" id="nextm">${sc.modes[mi+1].n}</button>`:S1?`<button class="main" id="nextq">下一題</button>`:'';
-    if(!seen[sc.id]&&ask.length&&last.u!=='公分'){seen[sc.id]=1;try{localStorage.setItem('circle-area',JSON.stringify(seen))}catch(e){}nav()}}
-  }
- }
- $('panel').innerHTML=h;tries=0;
+ $('panel').innerHTML=h+ask.map((a,i)=>askHtml(i)).join('')+'<div id="end"></div>';ending();
 }
-let tries=0;
+// 全部答對後，出現答句和下一步
+function ending(){
+ const e=$('end'),steps=sc.modes[mi].steps,ask=st.ask||[];if(!e)return;
+ if(!ask.length||nextOf()>=0){e.innerHTML='';return}
+ const last=ask[ask.length-1];
+ if(si<steps.length-1){e.innerHTML='<button class="main" id="next">下一步</button>';return}
+ const S1=S[S.indexOf(sc)+1];
+ e.innerHTML=`<div class="fin">答：${sc.id==='brain'?'三個圖一樣大，都約 21.5':'約 '+(sc.id==='q8'?'A 羊 12.56、B 羊 6.28、C 羊 3.14':sc.id==='dog'?'A 狗 18.84、B 狗 37.68':last.a)} ${last.u}</div>`+(mi<sc.modes.length-1?`<button class="main" id="nextm">${sc.modes[mi+1].n}</button>`:S1?'<button class="main" id="nextq">下一題</button>':'');
+ if(!seen[sc.id]){seen[sc.id]=1;try{localStorage.setItem('circle-area',JSON.stringify(seen))}catch(x){}nav()}
+}
 const exHtml=()=>barnStep(sc.modes[mi].steps[si],len).ropes[0].arcs.map(a=>`<div class="ask"><p>${a.big?'以綁繩子的牆角為圓心':'繞過'+(a.c[0]?'右':'左')+'邊牆角，剩下 '+num(len)+'－'+(a.c[0]?10:8)+'＝'+num(a.r)+' 公尺'}</p><b>${num(a.r)}×${num(a.r)}×3.14×${a.big?F(3,4):F(1,4)}＝${num(a.r*a.r*3.14*(a.big?.75:.25))}</b></div>`).join('');
-const show=()=>{const a=document.querySelector('.ask:not(.ok)')||$('next')||$('nextm')||$('nextq');a&&a.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'})};
-const right=()=>{const on=st.ask[ai].on;if(on)svg.insertAdjacentHTML('beforeend',`<g class="after">${on}</g>`);ai++;panel();show();const n=$('ans')||$('next')||$('nextm')||$('nextq');n&&!COARSE&&n.focus({preventScroll:true})};
-const wrong=t=>{tries++;const a=st.ask[ai],hint=a.f.replace(/＝[^＝]*$/,'＝？');
- $('msg').innerHTML=t||(a.ch?'再看看圖，想一想。':tries>1?`試試這個算式：${hint}`:'還不對，再看看圖想一想。');
- if(tries>2&&!$('show'))$('msg').insertAdjacentHTML('afterend','<button class="tool" id="show">看答案（會留下標記）</button>')};
+const typed=v=>{v=v.normalize('NFKC').trim();return v?Number(v):NaN};
+const unsure=()=>{const b=$('sure');if(b){b.parentNode.querySelector('form').classList.remove('wait');b.remove()}};
+const say4=(i,h)=>{box4(i).querySelector('.msg').innerHTML=h};
+// 數字鍵盤只有一組，跟著目前點選的答案框移動
+const keypad=document.createElement('div');keypad.id='keys';keypad.setAttribute('aria-label','數字鍵盤');
+keypad.innerHTML=[...'123456789.0'].map(n=>`<button type="button" data-n="${n}">${n}</button>`).join('')+'<button type="button" data-n="del" aria-label="刪除">⌫</button>';
+const pick=i=>{act=i;document.querySelectorAll('.ask.on').forEach(x=>x.classList.remove('on'));const b=box4(i);b.classList.add('on');if(COARSE&&keypad.parentNode!==b){b.querySelector('form').after(keypad);keypad.scrollIntoView({block:'nearest'})}};
+const right=i=>{mark(st.ask[i]);rec(i).ok=1;keep();if(act===i){keypad.remove();act=-1}box4(i).outerHTML=askHtml(i);ending();
+ const n=nextOf(),t=n<0?$('end').querySelector('button'):box4(n);t&&t.scrollIntoView({block:'nearest',behavior:still.matches?'auto':'smooth'})};
+const wrong=(i,t)=>{const a=st.ask[i],m=rec(i);m.n++;keep();
+ say4(i,t||(a.ch?'再看看圖，想一想。':m.n>1?`試試這個算式：${a.f.replace(/＝[^＝]*$/,'＝？')}`:'還不對，再看看圖想一想。'));
+ if(m.n>2&&!box4(i).querySelector('[data-peek]'))box4(i).insertAdjacentHTML('beforeend','<button class="tool" data-peek>看答案（會留下標記）</button>')};
 // 對答案前多問一步：先確認填的數字和算式
-const typed=()=>{const v=$('ans').value.normalize('NFKC').trim();return v?Number(v):NaN};
-const unsure=()=>{$('sure')?.remove();$('form')?.classList.remove('wait')};
-$('panel').addEventListener('submit',e=>{e.preventDefault();if($('sure'))return;const n=typed();
- if(!$('ans').value.trim())return void($('msg').textContent='先填上答案，再對答案。');
- if(!Number.isFinite(n))return void($('msg').textContent='請輸入數字。');
- $('msg').textContent='';$('form').classList.add('wait');
- $('form').insertAdjacentHTML('afterend',`<div id="sure" role="alert"><p>等一下！你填的是 ${n} ${st.ask[ai].u}。${live().length?'算式和計算都檢查過了嗎？':'右邊還沒有寫算式，要不要先算算看？'}</p><div class="row"><button type="button" class="tool" id="back">再檢查一下</button><button type="button" class="main" id="sureok">確定，對答案</button></div></div>`);
+$('panel').addEventListener('focusin',e=>{if(e.target.id.startsWith('ans'))pick(+e.target.closest('.ask').dataset.i)});
+$('panel').addEventListener('submit',e=>{e.preventDefault();const b=e.target.closest('.ask'),i=+b.dataset.i,v=b.querySelector('input').value,n=typed(v);
+ if(b.querySelector('#sure'))return;unsure();pick(i);
+ if(!v.trim())return say4(i,'先填上答案，再對答案。');
+ if(!Number.isFinite(n))return say4(i,'請輸入數字。');
+ say4(i,'');e.target.classList.add('wait');
+ e.target.insertAdjacentHTML('afterend',`<div id="sure" role="alert"><p>等一下！你填的是 ${n} ${st.ask[i].u}。${live().length?'算式和計算都檢查過了嗎？':'右邊還沒有寫算式，要不要先算算看？'}</p><div class="row" style="margin-top:8px"><button type="button" class="tool" id="back">再檢查一下</button><button type="button" class="main" id="sureok">確定，對答案</button></div></div>`);
  $('sure').scrollIntoView({block:'nearest'})});
-$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(d.n){const v=$('ans');v.value=d.n==='del'?v.value.slice(0,-1):(v.value+d.n).slice(0,8)}
- else if(d.c!==undefined)+d.c===st.ask[ai].a?right():wrong();
+$('panel').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,q=b.closest('.ask'),i=q?+q.dataset.i:-1;
+ if(d.n){const v=$('ans'+act);v.value=d.n==='del'?v.value.slice(0,-1):(v.value+d.n).slice(0,8);rec(act).v=v.value;keep()}
+ else if(d.c!==undefined)+d.c===st.ask[i].a?right(i):wrong(i);
  else if(d.s!==undefined){si=+d.s;load()}
  else if(b.id==='next'){si++;load()}else if(b.id==='nextm'){mi++;si=0;load()}
  else if(b.id==='nextq'){location.hash=S[S.indexOf(sc)+1].id;scrollTo(0,0)}
- else if(b.id==='show'){peeks[key+'-'+ai]=1;try{sessionStorage.setItem('circle-area-peek',JSON.stringify(peeks))}catch(x){}right()}
- else if(b.id==='back'){unsure();if(!COARSE)$('ans').focus()}
- else if(b.id==='sureok'){const a=st.ask[ai],n=typed();unsure();if(!Number.isFinite(n))return;Math.abs(n-a.a)<.001?right():wrong(a.trap&&a.trap[n])}});
-$('panel').addEventListener('input',e=>{if(e.target.id==='ans')return unsure();if(e.target.id!=='range')return;len=+e.target.value;play++;st=barnStep(sc.modes[mi].steps[si],len);initRope();$('lv').textContent=num(len);$('ex').innerHTML=exHtml()});
+ else if(d.peek!==undefined){peeks[key+'-'+i]=1;right(i)}
+ else if(b.id==='back'){unsure();if(!COARSE)$('ans'+i).focus()}
+ else if(b.id==='sureok'){const a=st.ask[i],n=typed($('ans'+i).value);unsure();Math.abs(n-a.a)<.001?right(i):wrong(i,a.trap&&a.trap[n])}});
+$('panel').addEventListener('input',e=>{if(e.target.id.startsWith('ans')){const i=+e.target.closest('.ask').dataset.i;rec(i).v=e.target.value;keep();return unsure()}if(e.target.id!=='range')return;len=+e.target.value;play++;st=barnStep(sc.modes[mi].steps[si],len);initRope();$('lv').textContent=num(len);$('ex').innerHTML=exHtml()});
 $('modes').onclick=e=>{const b=e.target.closest('button');if(b){mi=+b.dataset.m;si=0;load()}};
 $('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(location.hash==='#'+b.dataset.i)open(b.dataset.i);else location.hash=b.dataset.i};
-$('redo').onclick=load;
+$('redo').onclick=()=>{delete book[key];keep();load()};
 $('auto').onclick=async()=>{if(st.ropes)return st.demo();const me=st;for(const o of [...state]){if(o.ok||o.busy)continue;await st.place(o);if(st!==me||!o.ok)return}};
 addEventListener('hashchange',()=>open(location.hash.slice(1)));
 open(location.hash.slice(1));
