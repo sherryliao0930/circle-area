@@ -57,7 +57,8 @@ svg.stage{display:block;width:100%;max-height:46vh;-webkit-touch-callout:none;bo
 form.wait .main,form.wait~#keys{display:none}#end{padding-top:8px}
 .msg{color:var(--red)}
 .chip{display:inline-block;width:1.05em;height:1.05em;border:2px solid #17261e;border-radius:5px;margin-right:8px;vertical-align:-.18em}
-.pis{border:2px solid var(--line);border-radius:12px;padding:10px 16px;margin:8px 0 12px;font-weight:700}.pis p{margin:4px 0}.pis p:first-child{margin-bottom:8px}
+.way{margin:18px 0 8px;padding:6px 14px;border-radius:10px;background:var(--top);color:#fff;font-weight:700}
+.tot{border-top:2px solid var(--line);padding:10px 0;font-weight:700}.tot p{margin:4px 0}
 .fin{background:var(--okbg);border-radius:12px;padding:12px 16px;font-weight:700;margin:6px 0 12px}
 .lock{color:var(--soft);margin:0}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.8em;margin:0 3px}
@@ -233,24 +234,28 @@ const S=[
  {n:'① 繩子 8 公尺',steps:[{say:'拉著牛繞牛舍走，把吃得到的草地都畫出來。',barn:8,ask:[
    {t:'牛吃得到的草地，是幾分之幾圓的扇形？',ch:[F(1,4),F(1,2),F(3,4)],a:2,f:`牛舍的直角擋住 ${F(1,4)} 圓，所以剩下 ${F(3,4)} 圓。`},{t:'扇形的半徑就是哪一段長？',ch:['繩子','牛舍的長'],a:0,f:'繩子拉直就是半徑，8 公尺。'},areaQ('牛最多可以吃到草的面積大約是多少？',150.72,m2,`8×8×3.14×${F(3,4)}＝150.72`,{200.96:'200.96 是整個圓，要扣掉牛舍擋住的部分。'})]}]},
  {n:'② 繩子 10 公尺',steps:[{say:'繩子變長了。拉著牛走到左邊牆的盡頭，再繼續往下繞，看看繩子怎麼了？',barn:10,ask:[
-   areaQ('繩子繞過牆角後，還剩下幾公尺？',2,'公尺','10－8＝2',{10:'有 8 公尺的繩子貼在牆上了。',8:'8 公尺是貼在牆上的繩子。'}),areaQ(`大的 ${F(3,4)} 圓扇形，面積大約是多少？`,235.5,m2,`10×10×3.14×${F(3,4)}＝235.5`,{314:'314 是整個圓的面積。'}),areaQ(`小的 ${F(1,4)} 圓扇形，面積大約是多少？`,3.14,m2,`2×2×3.14×${F(1,4)}＝3.14`,{78.5:'小扇形的半徑是 2 公尺，不是 10 公尺。',12.56:`12.56 是整個圓，小扇形是 ${F(1,4)} 圓。`}),areaQ('牛最多可以吃到草的面積大約是多少？',238.64,m2,'235.5＋3.14＝238.64',{235.5:'還有繞過牆角的那一塊草地。'})]}]},
+   areaQ('繩子繞過牆角後，還剩下幾公尺？',2,'公尺','10－8＝2',{10:'有 8 公尺的繩子貼在牆上了。',8:'8 公尺是貼在牆上的繩子。'}),{...areaQ(`大的 ${F(3,4)} 圓扇形，面積大約是多少？`,235.5,m2,`10×10×3.14×${F(3,4)}＝235.5`,{314:'314 是整個圓的面積。'}),way:1},areaQ(`小的 ${F(1,4)} 圓扇形，面積大約是多少？`,3.14,m2,`2×2×3.14×${F(1,4)}＝3.14`,{78.5:'小扇形的半徑是 2 公尺，不是 10 公尺。',12.56:`12.56 是整個圓，小扇形是 ${F(1,4)} 圓。`}),areaQ('牛最多可以吃到草的面積大約是多少？',238.64,m2,'235.5＋3.14＝238.64',{235.5:'還有繞過牆角的那一塊草地。'}),{...areaQ(`大的 ${F(3,4)} 圓扇形，是幾個 3.14？`,75,'個',`10×10×${F(3,4)}＝75`),way:2},areaQ(`小的 ${F(1,4)} 圓扇形，是幾個 3.14？`,1,'個',`2×2×${F(1,4)}＝1`),areaQ('兩個扇形合起來，一共是幾個 3.14？',76,'個','75＋1＝76'),areaQ('最後才乘 3.14，牛最多可以吃到草的面積大約是多少？',238.64,m2,'76×3.14＝238.64')]}]},
  {n:'探索：改變繩長',steps:[{say:'移動滑桿改變繩子的長度。什麼時候會多出一個扇形？再多一個呢？',barn:10,explore:1,ask:[]}]}]},
 {id:'pen',tab:'類似題',pg:'109 頁・羊舍',q:'羊舍長 12 公尺、寬 8 公尺。將一隻羊拴在羊舍的角落，綁完羊後的繩子長 12 公尺，這隻羊最多可以吃到草的面積大約是多少平方公尺？',modes:[{n:'',steps:[
  {say:'拉著羊繞羊舍走，把吃得到的草地都畫出來。注意繩子碰到牆角的時候。',u:13,o:[235,226],bg:'<rect width="600" height="420" fill="#a9d468"/>',top:'<rect x="235" y="122" width="156" height="104" fill="#fff" stroke="#17261e" stroke-width="3"/>'+dims(235,122,156,104,'12 m','8 m',INK,1)+T(292,170,'羊舍'),
   ropes:[{n:'',an:'sheep',peg:[0,0],arcs:[{c:[0,0],r:12,a:0,b:270},{k:0,c:[0,-8],r:4,a:270,b:360}]}],
-  ask:[areaQ('繩子繞過牆角後，還剩下幾公尺？',4,'公尺','12－8＝4'),areaQ(`大的 ${F(3,4)} 圓扇形，面積大約是多少？`,339.12,m2,`12×12×3.14×${F(3,4)}＝339.12`,{452.16:'452.16 是整個圓的面積。'}),areaQ(`小的 ${F(1,4)} 圓扇形，面積大約是多少？`,12.56,m2,`4×4×3.14×${F(1,4)}＝12.56`,{50.24:'50.24 是整個圓的面積。'}),areaQ('羊最多可以吃到草的面積大約是多少？',351.68,m2,'339.12＋12.56＝351.68',{339.12:'還有繞過牆角的那一塊草地。'})]}]}]},
+  ask:[areaQ('繩子繞過牆角後，還剩下幾公尺？',4,'公尺','12－8＝4'),{...areaQ(`大的 ${F(3,4)} 圓扇形，面積大約是多少？`,339.12,m2,`12×12×3.14×${F(3,4)}＝339.12`,{452.16:'452.16 是整個圓的面積。'}),way:1},areaQ(`小的 ${F(1,4)} 圓扇形，面積大約是多少？`,12.56,m2,`4×4×3.14×${F(1,4)}＝12.56`,{50.24:'50.24 是整個圓的面積。'}),areaQ('羊最多可以吃到草的面積大約是多少？',351.68,m2,'339.12＋12.56＝351.68',{339.12:'還有繞過牆角的那一塊草地。'}),{...areaQ(`大的 ${F(3,4)} 圓扇形，是幾個 3.14？`,108,'個',`12×12×${F(3,4)}＝108`),way:2},areaQ(`小的 ${F(1,4)} 圓扇形，是幾個 3.14？`,4,'個',`4×4×${F(1,4)}＝4`),areaQ('兩個扇形合起來，一共是幾個 3.14？',112,'個','108＋4＝112'),areaQ('最後才乘 3.14，羊最多可以吃到草的面積大約是多少？',351.68,m2,'112×3.14＝351.68')]}]}]},
 {id:'free',tab:'自由探索',pg:'自己設計・動物宿舍',q:'自己設計一間動物宿舍，把動物拴在牆邊任何一點。拉一拉，牠可以活動的範圍是由哪些扇形組成的？',modes:[{n:'',steps:[{say:'先設定，再拉著動物繞宿舍走。黃色圓圈是拴繩子的地方，也可以拖動。',free:1,ask:[]}]}]}
 ];
 // 扇形顏色 [走過的, 目前的]：以拴繩子的點為圓心是黃色；每個牆角（k）各有自己的顏色
 const HUE=[['#ff9d5c','#f58238'],['#d3b5f5','#b98af0'],['#9fd3fb','#62b2f2'],['#ffb0cf','#f57fae']];
 const hueOf=a=>a.k===undefined?['#fff0a0','#ffd23f']:HUE[a.k];
 const chip=a=>`<i class="chip" style="background:${hueOf(a)[0]}"></i>`;
-// 合起來算：先算每個扇形有幾個 3.14，加起來，最後才乘 3.14（一律用十二分之幾的整數計算，不會有小數誤差）
+// 可選的長度都讓「半徑×半徑」能和分母約分，所以每個扇形都是整數個 3.14
 const FR={90:[1,4],120:[1,3],180:[1,2],270:[3,4],300:[5,6]};
-const deg=a=>Math.round(Math.abs(a.a-a.b)),n12=a=>a.r*a.r*deg(a)/30,area=n=>Math.round(n*314/12)/100,eq=n=>n*314%12?'約':'＝';
-const cnt=(n,tri)=>{if(!tri||n%12===0)return String(n/12);const w=Math.floor(n/12),m=n%12,g=[6,4,3,2,1].find(k=>m%k===0&&12%k===0);return(w||'')+F(m/g,12/g)};
-const pis=(A,tri)=>{if(A.length<2)return'';const N=A.reduce((x,a)=>x+n12(a),0);
- return`<div class="pis"><p>合起來算：3.14 留到最後才乘</p>${A.map(a=>`<p>${chip(a)}${a.r}×${a.r}×${F(...FR[deg(a)])}＝${cnt(n12(a),tri)}（個 3.14）</p>`).join('')}<p>${A.map(a=>cnt(n12(a),tri)).join('＋')}＝${cnt(N,tri)}（個 3.14）</p><p>${cnt(N,tri)}×3.14 ${eq(N)} ${area(N)}</p></div>`};
+const deg=a=>Math.round(Math.abs(a.a-a.b)),pi3=a=>Math.round(a.r*a.r*deg(a)/360),area=n=>Math.round(n*314)/100;
+const way=t=>`<p class="way">${t}</p>`,WAY=['方法一：每個扇形分別算，再相加','方法二：合起來算，最後才乘 3.14（分配律）'];
+// A：所有扇形；tell：說明每個扇形半徑怎麼來
+const ways=(A,tell)=>{const n=A.map(pi3),N=n.reduce((x,y)=>x+y,0),one=A.length<2,q=a=>`${a.r}×${a.r}`;
+ const m1=A.map((a,i)=>`<div class="ask"><p>${chip(a)}${tell(a)}</p><b>${q(a)}×3.14×${F(...FR[deg(a)])}＝${area(n[i])}</b></div>`).join('');
+ return one?m1:way(WAY[0])+m1+`<div class="tot"><p>${n.map(area).join('＋')}＝${area(N)}</p></div>`+way(WAY[1])
+  +A.map((a,i)=>`<div class="ask"><p>${chip(a)}${q(a)}×${F(...FR[deg(a)])}</p><b>＝${n[i]}（個 3.14）</b></div>`).join('')
+  +`<div class="tot"><p>${n.map(x=>x+'×3.14').join('＋')}</p><p>＝（${n.join('＋')}）×3.14</p><p>＝${N}×3.14＝${area(N)}</p></div>`};
 // 牛舍場景：依繩長產生扇形
 const barnStep=(st,len)=>{
  const u=st.explore?10.5:15,o=st.explore?[265,209]:[260,186],w=10*u,h=8*u,arcs=[];
@@ -267,10 +272,13 @@ const SH={sq:'正方形',re:'長方形',tr:'正三角形'},PET={cow:'牛',sheep:
 let fr={sh:'sq',a:6,b:4,L:8,an:'cow',p:0};
 const house=()=>{const{sh,a}=fr,b=sh==='sq'?a:fr.b,h=a*Math.sqrt(3)/2;return sh==='tr'?{v:[[a/2,0],[a,h],[0,h]],e:[a,a,a],d:[60,180,300],x:120,P:3*a}:{v:[[0,0],[a,0],[a,b],[0,b]],e:[a,b,a,b],d:[0,90,180,270],x:90,P:2*(a+b)}};
 const spot=(H,p)=>{let k=0;p%=H.P;while(p>=H.e[k])p-=H.e[k++];const g=H.d[k]*Math.PI/180;return{k,t:p,at:[H.v[k][0]+p*Math.cos(g),H.v[k][1]+p*Math.sin(g)]}};
+// 可選的長度：方形類一律 2 的倍數（分母 4、2）；正三角形邊長和拴點 3 的倍數、繩長 6 的倍數（分母 3、6、2）
+const GR=()=>fr.sh==='tr'?{a:[6,3],b:[2,2],L:[6,6],p:[0,3]}:{a:[2,2],b:[2,2],L:[2,2],p:[0,2]};
+const fit=(k,v,max)=>{const[lo,d]=GR()[k];return Math.max(lo,Math.min(Math.floor(max/d)*d,Math.round(v/d)*d))};
 // 繩子最長是周長的一半：再長的話，從左右兩邊繞過來的範圍會重疊
-const fitFr=()=>{const P=house().P;fr.p=Math.min(fr.p,P);fr.L=Math.min(fr.L,Math.floor(P/2))};
+const fitFr=()=>{const P=house().P;fr.p=fit('p',fr.p,P);fr.L=fit('L',fr.L,P/2)};
 // 改宿舍形狀或邊長時，拴在頂點的仍留在同一個頂點，拴在邊上的仍留在同一邊
-const frPut=(key,v)=>{const{k,t}=spot(house(),fr.p);fr[key]=v;if('sh a b'.includes(key)){const H=house(),j=Math.min(k,H.v.length-1);fr.p=H.e.slice(0,j).reduce((x,y)=>x+y,0)+Math.min(t,H.e[j]-1)}};
+const frPut=(key,v)=>{const{k,t}=spot(house(),fr.p);if(key==='sh'&&v==='tr'&&fr.sh!=='tr'){fr.a=12;fr.L=12}fr[key]=v;fr.a=fit('a',fr.a,12);fr.b=fit('b',fr.b,12);if('sh a b'.includes(key)){const H=house(),j=Math.min(k,H.v.length-1);fr.p=H.e.slice(0,j).reduce((x,y)=>x+y,0)+fit('p',t,H.e[j]-1)}};
 const freeStep=raw=>{
  const H=house(),n=H.v.length,{k,t,at}=spot(H,fr.p),L=fr.L,main=t?180:180+H.x,fw=[],bw=[];
  let r=L-(H.e[k]-t),i=(k+1)%n,g=H.d[k],via=[];
@@ -290,18 +298,18 @@ const freeStep=raw=>{
   ropes:[{n:'',an:fr.an,peg:at,arcs,s:fw.length*H.x+.01}]};
 };
 const where=()=>{const H=house(),{k,t}=spot(H,fr.p),z=NM[(k+1)%H.v.length],far=t>H.e[k]/2;return t?`${NM[k]}${z} 邊上，離 ${far?z:NM[k]} 點 ${far?H.e[k]-t:t} 公尺`:`頂點 ${NM[k]}`};
-const frRow=(k,t,min,max)=>`<label class="set${k==='p'&&fr.sh!=='re'?' all':''}"><span>${t} <b data-v="${k}"></b></span><input type="range" data-fr="${k}" min="${min}" max="${max}" step="1" value="${fr[k]}" aria-label="${t}"></label>`;
+const frRow=(k,t,max)=>`<label class="set${k==='p'&&fr.sh!=='re'?' all':''}"><span>${t} <b data-v="${k}"></b></span><input type="range" data-fr="${k}" min="${GR()[k][0]}" max="${max}" step="${GR()[k][1]}" value="${fr[k]}" aria-label="${t}"></label>`;
 const frPick=(k,t,o)=>`<div class="set"><span>${t}</span><div class="row">${Object.entries(o).map(([v,n])=>`<button class="tool" data-pick="${k}" data-to="${v}" aria-pressed="${fr[k]===v}">${n}</button>`).join('')}</div></div>`;
-const frForm=()=>`<div class="sets">${frPick('sh','宿舍',SH)}${frPick('an','動物',PET)}${frRow('a',fr.sh==='re'?'長':'邊長',2,12)}${fr.sh==='re'?frRow('b','寬',2,12):''}${frRow('L','繩子長',1,Math.floor(house().P/2))}${frRow('p','拴在',0,house().P)}</div>`;
-const frText=()=>{const P=house().P,mx={p:P,L:Math.floor(P/2)};for(const e of $('panel').querySelectorAll('[data-fr]')){const k=e.dataset.fr;if(mx[k])e.max=mx[k];e.value=fr[k]}
+const frForm=()=>`<div class="sets">${frPick('sh','宿舍',SH)}${frPick('an','動物',PET)}${frRow('a',fr.sh==='re'?'長':'邊長',12)}${fr.sh==='re'?frRow('b','寬',12):''}${frRow('L','繩子長',fit('L',99,house().P/2))}${frRow('p','拴在',house().P)}</div>`;
+const frText=()=>{const P=house().P,mx={p:P,L:fit('L',99,P/2)};for(const e of $('panel').querySelectorAll('[data-fr]')){const k=e.dataset.fr;if(mx[k])e.max=mx[k];e.value=fr[k]}
  for(const e of $('panel').querySelectorAll('[data-v]')){const k=e.dataset.v;e.textContent=k==='p'?where():fr[k]+' 公尺'+(k==='L'?`（最長 ${mx.L}）`:'')}};
 const frSet=()=>{fitFr();play++;done=false;st=freeStep(sc.modes[mi].steps[si]);initRope();frText();ending()};
-const frSum=()=>{const main=st.ropes[0].peg,A=[...st.ropes[0].arcs].sort((a,b)=>(b.c===main)-(a.c===main)||b.r-a.r),h=A.map(a=>{const g=deg(a);return`<div class="ask"><p>${chip(a)}${a.c===main?'以拴繩子的點為圓心':`繞過牆角 ${NM[st.H.v.indexOf(a.c)]}，繩子剩下 ${fr.L} − ${num(fr.L-a.r)} = ${num(a.r)} 公尺`}，圓心角 ${g}°</p><b>${num(a.r)}×${num(a.r)}×3.14×${F(...FR[g])} 約 ${area(n12(a))}</b></div>`}).join('');
- return h+pis(A,fr.sh==='tr')+`<div class="fin">${PET[fr.an]}的活動範圍是 ${A.length} 個扇形，合起來約 ${area(A.reduce((x,a)=>x+n12(a),0))} 平方公尺</div>`};
-// 直接拖動拴繩子的點，每 1 公尺一格，放開後重新畫
+const frSum=()=>{const main=st.ropes[0].peg,A=[...st.ropes[0].arcs].sort((a,b)=>(b.c===main)-(a.c===main)||b.r-a.r);
+ return ways(A,a=>`${a.c===main?'以拴繩子的點為圓心':`繞過牆角 ${NM[a.k]}，繩子剩下 ${fr.L}－${fr.L-a.r}＝${a.r} 公尺`}，圓心角 ${deg(a)}°`)+`<div class="fin">${PET[fr.an]}的活動範圍是 ${A.length} 個扇形，合起來約 ${area(A.reduce((x,a)=>x+pi3(a),0))} 平方公尺</div>`};
+// 直接拖動拴繩子的點，依可約分的長度分格，放開後重新畫
 const pegDrag=()=>{const g=$('peg'),H=st.H;let on=false,p=fr.p;const put=()=>g.setAttribute('transform',`translate(${st.S(spot(H,p).at)})`);put();
  g.onpointerdown=e=>{e.preventDefault();play++;on=true;g.setPointerCapture(e.pointerId);svg.querySelector('[data-r]').style.opacity=.25};
- g.onpointermove=e=>{if(!on)return;const q=pt(e);let best=1e9;for(let i=0;i<H.P;i++){const z=st.S(spot(H,i).at),d=Math.hypot(z[0]-q.x,z[1]-q.y);if(d<best){best=d;p=i}}
+ g.onpointermove=e=>{if(!on)return;const q=pt(e);let best=1e9;for(let i=0;i<H.P;i+=GR().p[1]){const z=st.S(spot(H,i).at),d=Math.hypot(z[0]-q.x,z[1]-q.y);if(d<best){best=d;p=i}}
   // 靠近頂點就吸到頂點上，避免看起來在頂點、其實差 1 公尺
   H.v.forEach((v,j)=>{const z=st.S(v),n=H.v.length,lim=Math.min(26,.3*st.u*Math.min(H.e[j],H.e[(j+n-1)%n]));if(Math.hypot(z[0]-q.x,z[1]-q.y)<lim)p=H.e.slice(0,j).reduce((x,y)=>x+y,0)});put();const old=fr.p;fr.p=p;frText();fr.p=old};
  g.onpointerup=g.onpointercancel=()=>{if(!on)return;on=false;fr.p=p;frSet()}};
@@ -530,8 +538,8 @@ function panel(){
  let h=steps.length>1?`<div id="steps" class="row">${steps.map((x,i)=>`<button data-s="${i}" aria-label="第 ${i+1} 步" ${i===si?'aria-current="step"':''}>${i+1}</button>`).join('')}</div>`:'';
  h+=`<p id="say">${st.say}</p>`;
  if(st.free)h+=frForm();
- if(st.explore)h+=`<label for="range">繩子長 <b id="lv">${num(len)}</b> 公尺</label><input id="range" type="range" min="3" max="14" step="1" value="${len}"><div id="ex">${exHtml()}</div>`;
- $('panel').innerHTML=h+ask.map((a,i)=>askHtml(i)).join('')+'<div id="end"></div>';if(st.free)frText();ending();
+ if(st.explore)h+=`<label for="range">繩子長 <b id="lv">${num(len)}</b> 公尺</label><input id="range" type="range" min="4" max="14" step="2" value="${len}"><div id="ex">${exHtml()}</div>`;
+ $('panel').innerHTML=h+ask.map((a,i)=>(a.way?way(WAY[a.way-1]):'')+askHtml(i)).join('')+'<div id="end"></div>';if(st.free)frText();ending();
 }
 // 這一題共答錯幾次、幾個小題看過答案，寫在答句旁邊給老師看
 const peekN=()=>{const mine=o=>Object.keys(o).filter(k=>k.startsWith(sc.id+'-')),n=mine(peeks).length,m=mine(miss).reduce((t,k)=>t+miss[k],0);return(m?`<span class="peek miss">這一題共答錯 ${m} 次</span>`:'')+(n?`<span class="peek">這一題有 ${n} 個小題看過答案</span>`:'')};
@@ -546,8 +554,8 @@ function ending(){
  e.innerHTML=`<div class="fin">答：${sc.id==='brain'?'三個圖一樣大，都約 21.5':'約 '+(sc.id==='q8'?'A 羊 12.56、B 羊 6.28、C 羊 3.14':sc.id==='dog'?'A 狗 18.84、B 狗 37.68':last.a)} ${last.u}${peekN()}</div>`+(mi<sc.modes.length-1?`<button class="main" id="nextm">${sc.modes[mi+1].n}</button>`:S1?'<button class="main" id="nextq">下一題</button>':'');
  if(!seen[sc.id]){seen[sc.id]=1;try{localStorage.setItem('circle-area',JSON.stringify(seen))}catch(x){}nav()}
 }
-const exHtml=()=>{const A=[...barnStep(sc.modes[mi].steps[si],len).ropes[0].arcs].sort((a,b)=>(b.big||0)-(a.big||0)||b.r-a.r);
- return A.map(a=>`<div class="ask"><p>${chip(a)}${a.big?'以綁繩子的牆角為圓心':'繞過'+(a.c[0]?'右':'左')+'邊牆角，剩下 '+num(len)+'－'+(a.c[0]?10:8)+'＝'+num(a.r)+' 公尺'}</p><b>${num(a.r)}×${num(a.r)}×3.14×${a.big?F(3,4):F(1,4)} ${eq(n12(a))} ${area(n12(a))}</b></div>`).join('')+pis(A)};
+const exHtml=()=>ways([...barnStep(sc.modes[mi].steps[si],len).ropes[0].arcs].sort((a,b)=>(b.big||0)-(a.big||0)||b.r-a.r),
+ a=>a.big?'以綁繩子的牆角為圓心':`繞過${a.c[0]?'右':'左'}邊牆角，剩下 ${len}－${a.c[0]?10:8}＝${a.r} 公尺`);
 const typed=v=>{v=v.normalize('NFKC').trim();return v?Number(v):NaN};
 const unsure=()=>{const b=$('sure');if(b){b.parentNode.querySelector('form').classList.remove('wait');b.remove()}};
 const say4=(i,h)=>{box4(i).querySelector('.msg').innerHTML=h};
