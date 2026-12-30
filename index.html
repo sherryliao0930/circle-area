@@ -57,6 +57,7 @@ svg.stage{display:block;width:100%;max-height:46vh;-webkit-touch-callout:none;bo
 form.wait .main,form.wait~#keys{display:none}#end{padding-top:8px}
 .msg{color:var(--red)}
 .chip{display:inline-block;width:1.05em;height:1.05em;border:2px solid #17261e;border-radius:5px;margin-right:8px;vertical-align:-.18em}
+.pis{border:2px solid var(--line);border-radius:12px;padding:10px 16px;margin:8px 0 12px;font-weight:700}.pis p{margin:4px 0}.pis p:first-child{margin-bottom:8px}
 .fin{background:var(--okbg);border-radius:12px;padding:12px 16px;font-weight:700;margin:6px 0 12px}
 .lock{color:var(--soft);margin:0}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;line-height:1.15;font-size:.8em;margin:0 3px}
@@ -244,6 +245,12 @@ const S=[
 const HUE=[['#ff9d5c','#f58238'],['#d3b5f5','#b98af0'],['#9fd3fb','#62b2f2'],['#ffb0cf','#f57fae']];
 const hueOf=a=>a.k===undefined?['#fff0a0','#ffd23f']:HUE[a.k];
 const chip=a=>`<i class="chip" style="background:${hueOf(a)[0]}"></i>`;
+// 合起來算：先算每個扇形有幾個 3.14，加起來，最後才乘 3.14（一律用十二分之幾的整數計算，不會有小數誤差）
+const FR={90:[1,4],120:[1,3],180:[1,2],270:[3,4],300:[5,6]};
+const deg=a=>Math.round(Math.abs(a.a-a.b)),n12=a=>a.r*a.r*deg(a)/30,area=n=>Math.round(n*314/12)/100,eq=n=>n*314%12?'約':'＝';
+const cnt=(n,tri)=>{if(!tri||n%12===0)return String(n/12);const w=Math.floor(n/12),m=n%12,g=[6,4,3,2,1].find(k=>m%k===0&&12%k===0);return(w||'')+F(m/g,12/g)};
+const pis=(A,tri)=>{if(A.length<2)return'';const N=A.reduce((x,a)=>x+n12(a),0);
+ return`<div class="pis"><p>合起來算：3.14 留到最後才乘</p>${A.map(a=>`<p>${chip(a)}${a.r}×${a.r}×${F(...FR[deg(a)])}＝${cnt(n12(a),tri)}（個 3.14）</p>`).join('')}<p>${A.map(a=>cnt(n12(a),tri)).join('＋')}＝${cnt(N,tri)}（個 3.14）</p><p>${cnt(N,tri)}×3.14 ${eq(N)} ${area(N)}</p></div>`};
 // 牛舍場景：依繩長產生扇形
 const barnStep=(st,len)=>{
  const u=st.explore?10.5:15,o=st.explore?[265,209]:[260,186],w=10*u,h=8*u,arcs=[];
@@ -289,9 +296,8 @@ const frForm=()=>`<div class="sets">${frPick('sh','宿舍',SH)}${frPick('an','�
 const frText=()=>{const P=house().P,mx={p:P,L:Math.floor(P/2)};for(const e of $('panel').querySelectorAll('[data-fr]')){const k=e.dataset.fr;if(mx[k])e.max=mx[k];e.value=fr[k]}
  for(const e of $('panel').querySelectorAll('[data-v]')){const k=e.dataset.v;e.textContent=k==='p'?where():fr[k]+' 公尺'+(k==='L'?`（最長 ${mx.L}）`:'')}};
 const frSet=()=>{fitFr();play++;done=false;st=freeStep(sc.modes[mi].steps[si]);initRope();frText();ending()};
-const FR={90:[1,4],120:[1,3],180:[1,2],270:[3,4],300:[5,6]};
-const frSum=()=>{let sum=0;const A=st.ropes[0].arcs,main=st.ropes[0].peg,h=[...A].sort((a,b)=>(b.c===main)-(a.c===main)||b.r-a.r).map((a,i)=>{const g=Math.round(a.a-a.b),v=+(a.r*a.r*3.14*g/360).toFixed(2);sum+=v;return`<div class="ask"><p>${chip(a)}${a.c===main?'以拴繩子的點為圓心':`繞過牆角 ${NM[st.H.v.indexOf(a.c)]}，繩子剩下 ${fr.L} − ${num(fr.L-a.r)} = ${num(a.r)} 公尺`}，圓心角 ${g}°</p><b>${num(a.r)}×${num(a.r)}×3.14×${F(...FR[g])} 約 ${num(v)}</b></div>`}).join('');
- return h+`<div class="fin">${PET[fr.an]}的活動範圍是 ${A.length} 個扇形，合起來約 ${num(sum)} 平方公尺</div>`};
+const frSum=()=>{const main=st.ropes[0].peg,A=[...st.ropes[0].arcs].sort((a,b)=>(b.c===main)-(a.c===main)||b.r-a.r),h=A.map(a=>{const g=deg(a);return`<div class="ask"><p>${chip(a)}${a.c===main?'以拴繩子的點為圓心':`繞過牆角 ${NM[st.H.v.indexOf(a.c)]}，繩子剩下 ${fr.L} − ${num(fr.L-a.r)} = ${num(a.r)} 公尺`}，圓心角 ${g}°</p><b>${num(a.r)}×${num(a.r)}×3.14×${F(...FR[g])} 約 ${area(n12(a))}</b></div>`}).join('');
+ return h+pis(A,fr.sh==='tr')+`<div class="fin">${PET[fr.an]}的活動範圍是 ${A.length} 個扇形，合起來約 ${area(A.reduce((x,a)=>x+n12(a),0))} 平方公尺</div>`};
 // 直接拖動拴繩子的點，每 1 公尺一格，放開後重新畫
 const pegDrag=()=>{const g=$('peg'),H=st.H;let on=false,p=fr.p;const put=()=>g.setAttribute('transform',`translate(${st.S(spot(H,p).at)})`);put();
  g.onpointerdown=e=>{e.preventDefault();play++;on=true;g.setPointerCapture(e.pointerId);svg.querySelector('[data-r]').style.opacity=.25};
@@ -540,7 +546,8 @@ function ending(){
  e.innerHTML=`<div class="fin">答：${sc.id==='brain'?'三個圖一樣大，都約 21.5':'約 '+(sc.id==='q8'?'A 羊 12.56、B 羊 6.28、C 羊 3.14':sc.id==='dog'?'A 狗 18.84、B 狗 37.68':last.a)} ${last.u}${peekN()}</div>`+(mi<sc.modes.length-1?`<button class="main" id="nextm">${sc.modes[mi+1].n}</button>`:S1?'<button class="main" id="nextq">下一題</button>':'');
  if(!seen[sc.id]){seen[sc.id]=1;try{localStorage.setItem('circle-area',JSON.stringify(seen))}catch(x){}nav()}
 }
-const exHtml=()=>barnStep(sc.modes[mi].steps[si],len).ropes[0].arcs.map(a=>`<div class="ask"><p>${chip(a)}${a.big?'以綁繩子的牆角為圓心':'繞過'+(a.c[0]?'右':'左')+'邊牆角，剩下 '+num(len)+'－'+(a.c[0]?10:8)+'＝'+num(a.r)+' 公尺'}</p><b>${num(a.r)}×${num(a.r)}×3.14×${a.big?F(3,4):F(1,4)}＝${num(a.r*a.r*3.14*(a.big?.75:.25))}</b></div>`).join('');
+const exHtml=()=>{const A=[...barnStep(sc.modes[mi].steps[si],len).ropes[0].arcs].sort((a,b)=>(b.big||0)-(a.big||0)||b.r-a.r);
+ return A.map(a=>`<div class="ask"><p>${chip(a)}${a.big?'以綁繩子的牆角為圓心':'繞過'+(a.c[0]?'右':'左')+'邊牆角，剩下 '+num(len)+'－'+(a.c[0]?10:8)+'＝'+num(a.r)+' 公尺'}</p><b>${num(a.r)}×${num(a.r)}×3.14×${a.big?F(3,4):F(1,4)} ${eq(n12(a))} ${area(n12(a))}</b></div>`).join('')+pis(A)};
 const typed=v=>{v=v.normalize('NFKC').trim();return v?Number(v):NaN};
 const unsure=()=>{const b=$('sure');if(b){b.parentNode.querySelector('form').classList.remove('wait');b.remove()}};
 const say4=(i,h)=>{box4(i).querySelector('.msg').innerHTML=h};
